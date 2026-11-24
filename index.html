@@ -1,689 +1,911 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#030712">
+<title>MiniMeera AI</title>
 
-  <title>MiniMeera AI</title>
+<style>
+:root {
+    --bg: #030712;
+    --sidebar: #070d1b;
+    --panel: #0b1428;
+    --border: #172746;
+    --blue: #087cff;
+    --cyan: #16c8ff;
+    --text: #f4f8ff;
+    --muted: #8b9bb8;
+}
 
-  <style>
-    :root {
-      --bg: #030712;
-      --sidebar: #070d1b;
-      --panel: #0b1428;
-      --border: #172746;
-      --blue: #087cff;
-      --cyan: #16c8ff;
-      --text: #f4f8ff;
-      --muted: #8b9bb8;
-    }
+* {
+    box-sizing: border-box;
+}
 
-    * {
-      box-sizing: border-box;
-    }
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
 
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: Arial, Helvetica, sans-serif;
-    }
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+}
 
-    button, textarea {
-      font: inherit;
-    }
+button, textarea {
+    font: inherit;
+}
 
-    button {
-      cursor: pointer;
-    }
+button {
+    cursor: pointer;
+}
 
-    .app {
-      display: flex;
-      height: 100dvh;
-      overflow: hidden;
-    }
+.app {
+    display: flex;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
 
-    /* LEFT DASHBOARD */
+/* SIDEBAR */
 
-    .sidebar {
-      width: 265px;
-      flex-shrink: 0;
-      background: var(--sidebar);
-      border-right: 1px solid var(--border);
-      padding: 20px 14px;
-      display: flex;
-      flex-direction: column;
-      z-index: 5;
-    }
+.sidebar {
+    width: 265px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 14px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    z-index: 20;
+}
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 4px 8px 24px;
-      border-bottom: 1px solid var(--border);
-    }
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px 24px;
+    border-bottom: 1px solid var(--border);
+}
 
-    .brand img {
-      width: 43px;
-      height: 43px;
-      object-fit: contain;
-    }
+.brand img {
+    width: 43px;
+    height: 43px;
+    object-fit: contain;
+}
 
-    .brand-name {
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: .4px;
-    }
+.brand-name {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: .4px;
+}
 
-    .brand-name span {
-      display: block;
-      margin-top: 5px;
-      color: var(--cyan);
-      font-size: 11px;
-      letter-spacing: 2px;
-    }
+.brand-name span {
+    display: block;
+    margin-top: 5px;
+    color: var(--cyan);
+    font-size: 11px;
+    letter-spacing: 2px;
+}
 
-    .new-chat {
-      margin: 22px 0 18px;
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #1269d8;
-      border-radius: 10px;
-      background: linear-gradient(110deg, #0755bd, #087cff);
-      color: white;
-      text-align: left;
-    }
+.new-chat {
+    width: 100%;
+    margin: 22px 0 18px;
+    padding: 13px;
+    color: white;
+    text-align: left;
+    border: 1px solid #1269d8;
+    border-radius: 10px;
+    background: linear-gradient(110deg, #0755bd, #087cff);
+}
 
-    .nav-label {
-      color: var(--muted);
-      font-size: 11px;
-      letter-spacing: 1.5px;
-      margin: 18px 10px 9px;
-    }
+.nav-label {
+    margin: 18px 10px 9px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+}
 
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
-      padding: 12px;
-      margin: 3px 0;
-      color: #c4d1e7;
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 9px;
-      text-align: left;
-      font-size: 14px;
-    }
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin: 3px 0;
+    padding: 12px;
+    color: #c4d1e7;
+    text-align: left;
+    font-size: 14px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+}
 
-    .nav-item:hover,
-    .nav-item.active {
-      color: white;
-      background: #101f3a;
-      border-color: #19365e;
-    }
+.nav-item:hover,
+.nav-item.active {
+    color: white;
+    background: #101f3a;
+    border-color: #19365e;
+}
 
-    .nav-icon {
-      width: 20px;
-      text-align: center;
-      color: var(--cyan);
-      font-size: 17px;
-    }
+.nav-icon {
+    width: 20px;
+    color: var(--cyan);
+    text-align: center;
+    font-size: 17px;
+}
 
-    .sidebar-bottom {
-      margin-top: auto;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
 
-    .profile {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 13px 8px 3px;
-    }
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 8px 3px;
+}
 
-    .avatar {
-      width: 36px;
-      height: 36px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      background: #102c54;
-      color: var(--cyan);
-      border: 1px solid #1d5590;
-    }
+.avatar {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    color: var(--cyan);
+    background: #102c54;
+    border: 1px solid #1d5590;
+    border-radius: 50%;
+}
 
-    .profile small {
-      display: block;
-      margin-top: 4px;
-      color: var(--muted);
-    }
+.profile small {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+}
 
-    /* MAIN CHAT AREA */
+/* MAIN */
 
-    .main {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      background:
-        radial-gradient(ellipse at 50% 40%,
-          rgba(0, 70, 170, .12), transparent 55%),
+.main {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    background:
+        radial-gradient(
+            ellipse at 50% 40%,
+            rgba(0, 70, 170, .12),
+            transparent 55%
+        ),
         var(--bg);
-    }
+}
 
-    .topbar {
-      height: 67px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 25px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(5, 11, 25, .9);
-    }
+.topbar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    height: 67px;
+    padding: 0 25px;
+    background: rgba(5, 11, 25, .9);
+    border-bottom: 1px solid var(--border);
+}
 
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
 
-    .topbar h2 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 600;
-    }
+.topbar h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+}
 
-    .workspace {
-      padding: 7px 11px;
-      color: #8dd7ff;
-      background: #0b1d36;
-      border: 1px solid #17385d;
-      border-radius: 7px;
-      font-size: 11px;
-    }
+.workspace {
+    padding: 7px 11px;
+    color: #8dd7ff;
+    background: #0b1d36;
+    border: 1px solid #17385d;
+    border-radius: 7px;
+    font-size: 11px;
+}
 
-    .menu-toggle {
-      display: none;
-      border: 0;
-      background: transparent;
-      color: white;
-      font-size: 23px;
-    }
+.menu-toggle {
+    display: none;
+    color: white;
+    background: transparent;
+    border: 0;
+    font-size: 23px;
+}
 
-    .chat-area {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      padding: 28px 20px;
-    }
+/* CHAT AREA */
 
-    .welcome {
-      margin: auto;
-      width: 100%;
-      max-width: 690px;
-      text-align: center;
-      padding: 35px 0;
-    }
+.chat-area {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 28px 20px;
+}
 
-    .ai-mark {
-      width: 74px;
-      height: 74px;
-      display: grid;
-      place-items: center;
-      margin: 0 auto 26px;
-      border: 1px solid #1555a1;
-      border-radius: 22px;
-      background: linear-gradient(145deg, #0c2a56, #071329);
-      box-shadow: 0 0 38px rgba(0, 124, 255, .17);
-    }
+.welcome {
+    width: 100%;
+    max-width: 690px;
+    margin: auto;
+    padding: 35px 0;
+    text-align: center;
+}
 
-    .ai-mark img {
-      width: 58px;
-      height: 58px;
-      object-fit: contain;
-    }
+.ai-mark {
+    display: grid;
+    place-items: center;
+    width: 74px;
+    height: 74px;
+    margin: 0 auto 26px;
+    background: linear-gradient(145deg, #0c2a56, #071329);
+    border: 1px solid #1555a1;
+    border-radius: 22px;
+    box-shadow: 0 0 38px rgba(0, 124, 255, .17);
+}
 
-    .welcome h1 {
-      margin: 0;
-      font-size: clamp(27px, 4vw, 39px);
-      letter-spacing: -.8px;
-    }
+.ai-mark img {
+    width: 58px;
+    height: 58px;
+    object-fit: contain;
+}
 
-    .welcome h1 span {
-      color: var(--cyan);
-    }
+.ai-mark span {
+    color: var(--cyan);
+    font-size: 29px;
+    font-weight: bold;
+}
 
-    .welcome p {
-      margin: 16px 0 30px;
-      color: var(--muted);
-      line-height: 1.7;
-      font-size: 14px;
-    }
+.welcome h1 {
+    margin: 0;
+    font-size: clamp(27px, 4vw, 39px);
+    letter-spacing: -.8px;
+}
 
-    .suggestions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      text-align: left;
-    }
+.welcome h1 span {
+    color: var(--cyan);
+}
 
-    .suggestion {
-      padding: 16px;
-      color: var(--text);
-      background: rgba(10, 23, 45, .85);
-      border: 1px solid #1b3152;
-      border-radius: 12px;
-      text-align: left;
-      line-height: 1.5;
-    }
+.welcome p {
+    margin: 16px 0 30px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
 
-    .suggestion:hover {
-      background: #102545;
-      border-color: #087cff;
-    }
+.suggestions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    text-align: left;
+}
 
-    .suggestion strong {
-      display: block;
-      margin-bottom: 6px;
-      font-size: 13px;
-    }
+.suggestion {
+    padding: 16px;
+    color: var(--text);
+    background: rgba(10, 23, 45, .85);
+    border: 1px solid #1b3152;
+    border-radius: 12px;
+    text-align: left;
+    line-height: 1.5;
+}
 
-    .suggestion span {
-      color: var(--muted);
-      font-size: 12px;
-    }
+.suggestion:hover {
+    background: #102545;
+    border-color: var(--blue);
+}
 
-    .messages {
-      width: 100%;
-      max-width: 780px;
-      margin: 0 auto;
-    }
+.suggestion strong {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+}
 
-    .message {
-      max-width: 88%;
-      padding: 14px 17px;
-      margin: 12px 0;
-      border-radius: 14px;
-      line-height: 1.7;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      font-size: 14px;
-    }
+.suggestion span {
+    color: var(--muted);
+    font-size: 12px;
+}
 
-    .message.user {
-      margin-left: auto;
-      background: #10366b;
-      border: 1px solid #1b559c;
-    }
+.messages {
+    width: 100%;
+    max-width: 780px;
+    margin: 0 auto;
+}
 
-    .message.ai {
-      background: #0b1426;
-      border: 1px solid #1a2b48;
-    }
+.message {
+    max-width: 88%;
+    margin: 12px 0;
+    padding: 14px 17px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
 
-    /* MESSAGE INPUT */
+.message.user {
+    margin-left: auto;
+    background: #10366b;
+    border: 1px solid #1b559c;
+}
 
-    .composer-area {
-      flex-shrink: 0;
-      padding: 12px 20px 18px;
-      background: linear-gradient(transparent, #030712 18%);
-    }
+.message.ai {
+    background: #0b1426;
+    border: 1px solid #1a2b48;
+}
 
-    .composer {
-      max-width: 780px;
-      margin: 0 auto;
-      display: flex;
-      align-items: flex-end;
-      gap: 12px;
-      padding: 12px;
-      border: 1px solid #24446c;
-      border-radius: 16px;
-      background: #091326;
-      box-shadow: 0 0 25px rgba(0, 90, 220, .06);
-    }
+/* COMPOSER */
 
-    .composer:focus-within {
-      border-color: #087cff;
-      box-shadow: 0 0 20px rgba(0, 124, 255, .12);
-    }
+.composer-area {
+    flex-shrink: 0;
+    padding: 12px 20px 18px;
+    background: linear-gradient(transparent, #030712 18%);
+}
 
-    .composer textarea {
-      flex: 1;
-      min-width: 0;
-      min-height: 43px;
-      max-height: 140px;
-      padding: 12px 5px;
-      resize: none;
-      border: 0;
-      outline: 0;
-      background: transparent;
-      color: white;
-      line-height: 1.5;
-    }
+.composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 12px;
+    background: #091326;
+    border: 1px solid #24446c;
+    border-radius: 16px;
+    box-shadow: 0 0 25px rgba(0, 90, 220, .06);
+}
 
-    .composer textarea::placeholder {
-      color: #7385a4;
-    }
+.composer:focus-within {
+    border-color: var(--blue);
+    box-shadow: 0 0 20px rgba(0, 124, 255, .12);
+}
 
-    .send-button {
-      width: 43px;
-      height: 43px;
-      flex-shrink: 0;
-      border: 0;
-      border-radius: 11px;
-      color: white;
-      font-size: 23px;
-      background: linear-gradient(135deg, #087cff, #00aaff);
-    }
+.composer textarea {
+    flex: 1;
+    min-width: 0;
+    min-height: 43px;
+    max-height: 140px;
+    padding: 12px 5px;
+    resize: none;
+    color: white;
+    background: transparent;
+    border: 0;
+    outline: 0;
+    line-height: 1.5;
+}
 
-    .send-button:hover {
-      filter: brightness(1.15);
-    }
+.composer textarea::placeholder {
+    color: #7385a4;
+}
 
-    .notice {
-      text-align: center;
-      color: #63738f;
-      font-size: 11px;
-      margin: 10px 0 0;
-    }
+.send-button {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    color: white;
+    background: linear-gradient(135deg, #087cff, #00aaff);
+    border: 0;
+    border-radius: 11px;
+    font-size: 23px;
+}
 
-    @media (max-width: 700px) {
-      .sidebar {
+.send-button:hover {
+    filter: brightness(1.15);
+}
+
+.send-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.notice {
+    margin: 10px 0 0;
+    color: #63738f;
+    text-align: center;
+    font-size: 11px;
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+    .sidebar {
         position: fixed;
         top: 0;
         bottom: 0;
         left: -280px;
         transition: left .2s ease;
         box-shadow: 10px 0 40px #0009;
-      }
+    }
 
-      .sidebar.open {
+    .sidebar.open {
         left: 0;
-      }
+    }
 
-      .menu-toggle {
+    .menu-toggle {
         display: block;
-      }
+    }
 
-      .topbar {
+    .topbar {
         height: 59px;
         padding: 0 13px;
-      }
-
-      .topbar h2 {
-        font-size: 15px;
-      }
-
-      .workspace {
-        font-size: 10px;
-      }
-
-      .chat-area {
-        padding: 15px 13px;
-      }
-
-      .welcome {
-        padding: 20px 0;
-      }
-
-      .suggestions {
-        grid-template-columns: 1fr;
-      }
-
-      .composer-area {
-        padding: 10px 12px 14px;
-      }
-
-      .message {
-        max-width: 95%;
-      }
     }
-  </style>
+
+    .topbar h2 {
+        font-size: 15px;
+    }
+
+    .workspace {
+        font-size: 10px;
+    }
+
+    .chat-area {
+        padding: 15px 13px;
+    }
+
+    .welcome {
+        padding: 20px 0;
+    }
+
+    .suggestions {
+        grid-template-columns: 1fr;
+    }
+
+    .composer-area {
+        padding: 10px 12px 14px;
+    }
+
+    .message {
+        max-width: 95%;
+    }
+}
+</style>
 </head>
 
 <body>
-  <div class="app">
+
+<div class="app">
 
     <aside class="sidebar" id="sidebar">
 
-      <div class="brand">
-        <!-- Logo path: update only if your actual filename differs -->
-        <img src="MiniMeeraLabs.jpg"
-             alt="MiniMeera Labs Logo"
-             onerror="this.style.display='none'">
+        <div class="brand">
+            <img
+                src="MiniMeeraLabs.jpg"
+                alt="MiniMeera Labs Logo"
+                onerror="this.style.display='none'"
+            >
 
-        <div class="brand-name">
-          MiniMeera
-          <span>LABS</span>
+            <div class="brand-name">
+                MiniMeera
+                <span>LABS</span>
+            </div>
         </div>
-      </div>
 
-      <button class="new-chat" onclick="newChat()">
-        ＋ &nbsp; New Chat
-      </button>
-
-      <div class="nav-label">Workspace</div>
-
-      <button class="nav-item active" onclick="selectSection(this, 'AI Chat')">
-        <span class="nav-icon">✳</span> AI Chat
-      </button>
-
-      <button class="nav-item" onclick="selectSection(this, 'Chat History')">
-        <span class="nav-icon">◷</span> Chat History
-      </button>
-
-      <div class="nav-label">Developer Tools</div>
-
-      <button class="nav-item" onclick="selectSection(this, 'Dashboard')">
-        <span class="nav-icon">▦</span> Dashboard
-      </button>
-
-      <button class="nav-item" onclick="selectSection(this, 'API Keys')">
-        <span class="nav-icon">⌘</span> API Keys
-      </button>
-
-      <button class="nav-item" onclick="selectSection(this, 'Usage')">
-        <span class="nav-icon">◉</span> Usage
-      </button>
-
-      <div class="sidebar-bottom">
-        <button class="nav-item" onclick="selectSection(this, 'Settings')">
-          <span class="nav-icon">⚙</span> Settings
+        <button class="new-chat" onclick="newChat()">
+            ＋ &nbsp; New Chat
         </button>
 
-        <div class="profile">
-          <div class="avatar">M</div>
-          <div>
-            <strong>MiniMeera User</strong>
-            <small>Personal Workspace</small>
-          </div>
+        <div class="nav-label">Workspace</div>
+
+        <button
+            class="nav-item active"
+            onclick="selectSection(this, 'AI Chat')"
+        >
+            <span class="nav-icon">✳</span>
+            AI Chat
+        </button>
+
+        <button
+            class="nav-item"
+            onclick="selectSection(this, 'Chat History')"
+        >
+            <span class="nav-icon">◷</span>
+            Chat History
+        </button>
+
+        <div class="nav-label">Developer Tools</div>
+
+        <button
+            class="nav-item"
+            onclick="selectSection(this, 'Dashboard')"
+        >
+            <span class="nav-icon">▦</span>
+            Dashboard
+        </button>
+
+        <button
+            class="nav-item"
+            onclick="selectSection(this, 'API Keys')"
+        >
+            <span class="nav-icon">⌘</span>
+            API Keys
+        </button>
+
+        <button
+            class="nav-item"
+            onclick="selectSection(this, 'Usage')"
+        >
+            <span class="nav-icon">◉</span>
+            Usage
+        </button>
+
+        <div class="sidebar-bottom">
+
+            <button
+                class="nav-item"
+                onclick="selectSection(this, 'Settings')"
+            >
+                <span class="nav-icon">⚙</span>
+                Settings
+            </button>
+
+            <div class="profile">
+                <div class="avatar">M</div>
+
+                <div>
+                    <strong>MiniMeera User</strong>
+                    <small>Personal Workspace</small>
+                </div>
+            </div>
+
         </div>
-      </div>
 
     </aside>
 
     <main class="main">
 
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="menu-toggle"
-                  onclick="toggleSidebar()"
-                  aria-label="Toggle dashboard">☰</button>
+        <header class="topbar">
 
-          <h2 id="pageTitle">MiniMeera AI</h2>
-        </div>
+            <div class="topbar-left">
 
-        <span class="workspace">● MiniMeera Workspace</span>
-      </header>
+                <button
+                    class="menu-toggle"
+                    onclick="toggleSidebar()"
+                    aria-label="Toggle dashboard"
+                >☰</button>
 
-      <section class="chat-area" id="chatArea">
+                <h2 id="pageTitle">MiniMeera AI</h2>
 
-        <div class="welcome" id="welcome">
+            </div>
 
-          <div class="ai-mark">
-            <img src="MiniMeeraLabs.jpg"
-                 alt="MiniMeera AI"
-                 onerror="this.parentElement.innerHTML='<span style=&quot;color:#16c8ff;font-size:29px;font-weight:bold&quot;>ML</span>'">
-          </div>
+            <span class="workspace">
+                ● MiniMeera Workspace
+            </span>
 
-          <h1>Welcome to <span>MiniMeera AI</span></h1>
+        </header>
 
-          <p>
-            Your AI workspace starts here.<br>
-            What would you like to explore today?
-          </p>
+        <section class="chat-area" id="chatArea">
 
-          <div class="suggestions">
+            <div class="welcome" id="welcome">
 
-            <button class="suggestion"
-                    onclick="useSuggestion('Help me understand artificial intelligence')">
-              <strong>✳ Explore AI</strong>
-              <span>Understand ideas and learn something new.</span>
-            </button>
+                <div class="ai-mark">
+                    <img
+                        src="MiniMeeraLabs.jpg"
+                        alt="MiniMeera AI"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='block'"
+                    >
+                    <span style="display:none">ML</span>
+                </div>
 
-            <button class="suggestion"
-                    onclick="useSuggestion('Help me plan a software project')">
-              <strong>⌘ Build Something</strong>
-              <span>Plan your next software project.</span>
-            </button>
+                <h1>
+                    Welcome to
+                    <span>MiniMeera AI</span>
+                </h1>
 
-            <button class="suggestion"
-                    onclick="useSuggestion('Help me write and improve my ideas')">
-              <strong>✎ Writing & Ideas</strong>
-              <span>Organize your thoughts and drafts.</span>
-            </button>
+                <p>
+                    Your AI workspace starts here.<br>
+                    What would you like to explore today?
+                </p>
 
-            <button class="suggestion"
-                    onclick="useSuggestion('Explain a technical topic step by step')">
-              <strong>▤ Learn Step by Step</strong>
-              <span>Break down a difficult technical topic.</span>
-            </button>
+                <div class="suggestions">
 
-          </div>
-        </div>
+                    <button
+                        class="suggestion"
+                        onclick="useSuggestion('Help me understand artificial intelligence')"
+                    >
+                        <strong>✳ Explore AI</strong>
+                        <span>Understand ideas and learn something new.</span>
+                    </button>
 
-        <div class="messages" id="messages"></div>
+                    <button
+                        class="suggestion"
+                        onclick="useSuggestion('Help me plan a software project')"
+                    >
+                        <strong>⌘ Build Something</strong>
+                        <span>Plan your next software project.</span>
+                    </button>
 
-      </section>
+                    <button
+                        class="suggestion"
+                        onclick="useSuggestion('Help me write and improve my ideas')"
+                    >
+                        <strong>✎ Writing & Ideas</strong>
+                        <span>Organize your thoughts and drafts.</span>
+                    </button>
 
-      <footer class="composer-area">
+                    <button
+                        class="suggestion"
+                        onclick="useSuggestion('Explain a technical topic step by step')"
+                    >
+                        <strong>▤ Learn Step by Step</strong>
+                        <span>Break down a difficult technical topic.</span>
+                    </button>
 
-        <form class="composer" id="chatForm">
-          <textarea id="prompt"
+                </div>
+
+            </div>
+
+            <div class="messages" id="messages"></div>
+
+        </section>
+
+        <footer class="composer-area">
+
+            <form class="composer" id="chatForm">
+
+                <textarea
+                    id="prompt"
                     rows="1"
                     placeholder="Message MiniMeera AI..."
-                    aria-label="Message MiniMeera AI"></textarea>
+                    aria-label="Message MiniMeera AI"
+                ></textarea>
 
-          <button class="send-button"
-                  type="submit"
-                  aria-label="Send message">↑</button>
-        </form>
+                <button
+                    class="send-button"
+                    type="submit"
+                    aria-label="Send message"
+                >↑</button>
 
-        <p class="notice">
-          MiniMeera AI Preview · AI services are not connected yet.
-        </p>
+            </form>
 
-      </footer>
+            <p class="notice">
+                MiniMeera AI · Connected to AI service.
+            </p>
+
+        </footer>
 
     </main>
-  </div>
 
-  <script>
-    const promptBox = document.getElementById("prompt");
-    const messages = document.getElementById("messages");
-    const welcome = document.getElementById("welcome");
-    const chatArea = document.getElementById("chatArea");
+</div>
 
-    document.getElementById("chatForm").addEventListener("submit", function(event) {
-      event.preventDefault();
+<script>
+"use strict";
 
-      const text = promptBox.value.trim();
-      if (!text) return;
+/* ELEMENTS */
 
-      welcome.style.display = "none";
-      addMessage(text, "user");
+const promptBox = document.getElementById("prompt");
+const messages = document.getElementById("messages");
+const welcome = document.getElementById("welcome");
+const chatArea = document.getElementById("chatArea");
+const chatForm = document.getElementById("chatForm");
 
-      try {
-    const response = await fetch("http://127.0.0.1:8000/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text })
-    });
-    const data = await response.json();
-    addMessage(data.reply, "ai");
-} catch (error) {
-    addMessage("AI சேவையை இணைக்க முடியவில்லை.", "ai");
-}
-promptBox.value = "";
-promptBox.style.height = "auto";
-chatArea.scrollTop = chatArea.scrollHeight;
+/* AI API */
+
+const API_URL =
+    "https://mini-meera-ai-api.kathirmanikandan036.workers.dev/chat";
+
+const LOCAL_API_URL = "http://127.0.0.1:8000/chat";
+const USE_LOCAL_API = true;
+
+const ACTIVE_API_URL = USE_LOCAL_API
+  ? LOCAL_API_URL
+  : API_URL;
+
+/* SEND MESSAGE */
+
+chatForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const text = promptBox.value.trim();
+
+    if (!text) {
+        return;
+    }
+
+    welcome.style.display = "none";
+
+    addMessage(text, "user");
+
+    promptBox.value = "";
+    promptBox.style.height = "auto";
+
+    const sendButton = this.querySelector(".send-button");
+
+    sendButton.disabled = true;
+
+    const loadingMessage = addMessage(
+        "MiniMeera AI பதில் தயாரிக்கிறது...",
+        "ai"
+    );
+
+    try {
+
+        const response = await fetch( ACTIVE_API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: text
+            })
+        });
+
+        const data = await response.json();
+
+        if (
+            !response.ok ||
+            !data.success ||
+            !data.reply
+        ) {
+            throw new Error(
+                data.error || "AI request failed"
+            );
+        }
+
+        loadingMessage.textContent = data.reply;
+
+    } catch (error) {
+
+        loadingMessage.textContent =
+            "MiniMeera AI சேவையை இப்போது அணுக முடியவில்லை. மீண்டும் முயற்சி செய்.";
+
+        console.error("MiniMeera AI API error:", error);
+
+    } finally {
+
+        sendButton.disabled = false;
+
+        chatArea.scrollTop = chatArea.scrollHeight;
+
+    }
+
 });
 
-    function addMessage(text, role) {
-      const message = document.createElement("div");
-      message.className = "message " + role;
-      message.textContent = text;
-      messages.appendChild(message);
-    }
+/* ADD MESSAGE */
 
-    function useSuggestion(text) {
-      promptBox.value = text;
-      promptBox.focus();
-      promptBox.dispatchEvent(new Event("input"));
-    }
+function addMessage(text, role) {
 
-    function newChat() {
-      messages.innerHTML = "";
-      welcome.style.display = "block";
-      promptBox.value = "";
-      promptBox.style.height = "auto";
-      document.getElementById("pageTitle").textContent = "MiniMeera AI";
-      closeSidebarOnMobile();
-    }
+    const message = document.createElement("div");
 
-    function selectSection(button, section) {
-      document.querySelectorAll(".nav-item").forEach(item => {
+    message.className = "message " + role;
+
+    message.textContent = text;
+
+    messages.appendChild(message);
+
+    chatArea.scrollTop = chatArea.scrollHeight;
+
+    return message;
+}
+
+/* SUGGESTION BUTTONS */
+
+function useSuggestion(text) {
+
+    promptBox.value = text;
+
+    promptBox.focus();
+
+    promptBox.dispatchEvent(
+        new Event("input")
+    );
+
+}
+
+/* NEW CHAT */
+
+function newChat() {
+
+    messages.innerHTML = "";
+
+    welcome.style.display = "block";
+
+    promptBox.value = "";
+
+    promptBox.style.height = "auto";
+
+    document.getElementById("pageTitle").textContent =
+        "MiniMeera AI";
+
+    document.querySelectorAll(".nav-item").forEach(function(item) {
         item.classList.remove("active");
-      });
-
-      button.classList.add("active");
-      document.getElementById("pageTitle").textContent = section;
-
-      if (section !== "AI Chat") {
-        alert(section + " is a dashboard placeholder. We will build its functionality in a later step.");
-      }
-
-      closeSidebarOnMobile();
-    }
-
-    function toggleSidebar() {
-      document.getElementById("sidebar").classList.toggle("open");
-    }
-
-    function closeSidebarOnMobile() {
-      if (window.innerWidth <= 700) {
-        document.getElementById("sidebar").classList.remove("open");
-      }
-    }
-
-    promptBox.addEventListener("input", function() {
-      this.style.height = "auto";
-      this.style.height = Math.min(this.scrollHeight, 140) + "px";
     });
 
-    promptBox.addEventListener("keydown", function(event) {
-      if (event.key === "Enter" && !event.shiftKey) {
+    document.querySelectorAll(".nav-item")[0].classList.add("active");
+
+    closeSidebarOnMobile();
+
+}
+
+/* NAVIGATION */
+
+function selectSection(button, section) {
+
+    document.querySelectorAll(".nav-item").forEach(function(item) {
+        item.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    document.getElementById("pageTitle").textContent = section;
+
+    if (section !== "AI Chat") {
+
+        alert(
+            section +
+            " is not available yet. This feature will be built in a later version."
+        );
+
+    }
+
+    closeSidebarOnMobile();
+
+}
+
+/* MOBILE SIDEBAR */
+
+function toggleSidebar() {
+
+    document
+        .getElementById("sidebar")
+        .classList.toggle("open");
+
+}
+
+function closeSidebarOnMobile() {
+
+    if (window.innerWidth <= 700) {
+
+        document
+            .getElementById("sidebar")
+            .classList.remove("open");
+
+    }
+
+}
+
+/* TEXTAREA AUTO RESIZE */
+
+promptBox.addEventListener("input", function() {
+
+    this.style.height = "auto";
+
+    this.style.height =
+        Math.min(this.scrollHeight, 140) + "px";
+
+});
+
+/* ENTER TO SEND */
+
+promptBox.addEventListener("keydown", function(event) {
+
+    if (
+        event.key === "Enter" &&
+        !event.shiftKey
+    ) {
+
         event.preventDefault();
-        document.getElementById("chatForm").requestSubmit();
-      }
-    });
-  </script>
+
+        chatForm.requestSubmit();
+
+    }
+
+});
+
+</script>
+
 </body>
 </html>
