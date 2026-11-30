@@ -906,6 +906,296 @@ promptBox.addEventListener("keydown", function(event) {
 });
 
 </script>
+<!-- FIREBASE INTEGRATION START -->
+<script type="module">
 
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+  getAuth,
+  setPersistence,
+  browserLocalPersistence,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  FacebookAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  setDoc,
+  getDoc,
+  collection,
+  addDoc,
+  getDocs,
+  deleteDoc,
+  query,
+  orderBy,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+// FIREBASE CONFIGURATION
+const firebaseConfig = {
+  apiKey: "AIzaSyD2th8n5FiN1-T0n5QW_-s9wrqdAyX9iiw",
+  authDomain: "mini-meera.firebaseapp.com",
+  projectId: "mini-meera",
+  storageBucket: "mini-meera.firebasestorage.app",
+  messagingSenderId: "1049074696906",
+  appId: "1:1049074696906:web:f1940bcffa68d5b49dea33",
+  measurementId: "G-MRWWW8ZG6M"
+};
+
+// INITIALIZE FIREBASE
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+await setPersistence(auth, browserLocalPersistence);
+
+const googleProvider = new GoogleAuthProvider();
+const facebookProvider = new FacebookAuthProvider();
+
+// AUTHENTICATED USER
+function requireUser() {
+  if (!auth.currentUser) {
+    throw new Error("Please sign in first.");
+  }
+  return auth.currentUser;
+}
+
+// USER PROFILE
+async function saveUserProfile(user) {
+  if (!user) return;
+
+  const profileRef = doc(db, "users", user.uid);
+  const snapshot = await getDoc(profileRef);
+
+  const profile = {
+    uid: user.uid,
+    email: user.email || "",
+    displayName: user.displayName || "",
+    photoURL: user.photoURL || "",
+    providerIds: user.providerData.map(p => p.providerId),
+    updatedAt: serverTimestamp()
+  };
+
+  if (!snapshot.exists()) {
+    profile.createdAt = serverTimestamp();
+  }
+
+  await setDoc(profileRef, profile, { merge: true });
+}
+
+// CREATE ACCOUNT
+async function createAccount(email, password) {
+  const result = await createUserWithEmailAndPassword(
+    auth, email, password
+  );
+
+  await saveUserProfile(result.user);
+  return result.user;
+}
+
+// EMAIL LOGIN
+async function loginEmail(email, password) {
+  const result = await signInWithEmailAndPassword(
+    auth, email, password
+  );
+
+  await saveUserProfile(result.user);
+  return result.user;
+}
+
+// GOOGLE LOGIN
+async function loginGoogle() {
+  const result = await signInWithPopup(auth, googleProvider);
+  await saveUserProfile(result.user);
+  return result.user;
+}
+
+// FACEBOOK LOGIN
+async function loginFacebook() {
+  const result = await signInWithPopup(auth, facebookProvider);
+  await saveUserProfile(result.user);
+  return result.user;
+}
+
+// CREATE OR SAVE CHAT MESSAGE
+async function saveChat(chatId, message, role = "user") {
+  const user = requireUser();
+  let activeChatId = chatId;
+
+  if (!activeChatId) {
+    const chatRef = await addDoc(
+      collection(db, "users", user.uid, "chats"),
+      {
+        title: String(message || "").slice(0, 80),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      }
+    );
+
+    activeChatId = chatRef.id;
+  } else {
+    await setDoc(
+      doc(db, "users", user.uid, "chats", activeChatId),
+      { updatedAt: serverTimestamp() },
+      { merge: true }
+    );
+  }
+
+  await addDoc(
+    collection(
+      db, "users", user.uid, "chats",
+      activeChatId, "messages"
+    ),
+    {
+      role,
+      content: String(message ?? ""),
+      createdAt: serverTimestamp()
+    }
+  );
+
+  return activeChatId;
+}
+
+// LIST CHAT HISTORY
+async function getChatList() {
+  const user = requireUser();
+
+  const chatsRef = collection(
+    db, "users", user.uid, "chats"
+  );
+
+  const result = await getDocs(
+    query(chatsRef, orderBy("updatedAt", "desc"))
+  );
+
+  return result.docs.map(item => ({
+    id: item.id,
+    ...item.data()
+  }));
+}
+
+// LOAD CHAT MESSAGES
+async function getChatHistory(chatId) {
+  const user = requireUser();
+
+  const messagesRef = collection(
+    db, "users", user.uid, "chats",
+    chatId, "messages"
+  );
+
+  const result = await getDocs(
+    query(messagesRef, orderBy("createdAt", "asc"))
+  );
+
+  return result.docs.map(item => ({
+    id: item.id,
+    ...item.data()
+  }));
+}
+
+// DELETE CHAT
+async function deleteChat(chatId) {
+  const user = requireUser();
+
+  const messagesRef = collection(
+    db, "users", user.uid, "chats",
+    chatId, "messages"
+  );
+
+  const messages = await getDocs(messagesRef);
+
+  for (const item of messages.docs) {
+    await deleteDoc(item.ref);
+  }
+
+  await deleteDoc(
+    doc(db, "users", user.uid, "chats", chatId)
+  );
+}
+
+// SAVE MEMORY
+async function saveMemory(memoryId, value) {
+  const user = requireUser();
+
+  await setDoc(
+    doc(db, "users", user.uid, "memories", memoryId),
+    {
+      value,
+      updatedAt: serverTimestamp()
+    },
+    { merge: true }
+  );
+}
+
+// LOAD MEMORIES
+async function getMemories() {
+  const user = requireUser();
+
+  const result = await getDocs(
+    collection(db, "users", user.uid, "memories")
+  );
+
+  return result.docs.map(item => ({
+    id: item.id,
+    ...item.data()
+  }));
+}
+
+// DELETE MEMORY
+async function deleteMemory(memoryId) {
+  const user = requireUser();
+
+  await deleteDoc(
+    doc(db, "users", user.uid, "memories", memoryId)
+  );
+}
+
+// AUTH STATE LISTENER
+function watchAuthState(callback) {
+  return onAuthStateChanged(auth, async user => {
+    if (user) {
+      try {
+        await saveUserProfile(user);
+      } catch (error) {
+        console.error("Profile sync error:", error);
+      }
+    }
+
+    if (typeof callback === "function") {
+      callback(user);
+    }
+  });
+}
+
+// PUBLIC FIREBASE INTERFACE
+window.MiniMeeraFirebase = {
+  auth,
+  db,
+  createAccount,
+  loginEmail,
+  loginGoogle,
+  loginFacebook,
+  logout: () => signOut(auth),
+  saveUserProfile,
+  saveChat,
+  getChatList,
+  getChatHistory,
+  deleteChat,
+  saveMemory,
+  getMemories,
+  deleteMemory,
+  onAuthStateChanged: watchAuthState
+};
+
+console.log("MiniMeera Firebase initialized successfully.");
+</script>
+<!-- FIREBASE INTEGRATION END -->
 </body>
 </html>
