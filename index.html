@@ -880,7 +880,8 @@ function useSuggestion(text) {
 function newChat() {
 
     messages.innerHTML = "";
-
+    activeGuestChatId = null;
+    
     welcome.style.display = "block";
 
     promptBox.value = "";
