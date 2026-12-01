@@ -696,6 +696,7 @@ const GUEST_STORAGE_KEY = "minimeera_guest_chats_v1";
 let activeGuestChatId = null;
 let firebaseAuthUser = null;
 let firebaseAuthReady = false;
+let activeFirebaseChatId = null;
 let guestChats = [];
 
 try {
@@ -790,6 +791,20 @@ chatForm.addEventListener("submit", async function(event) {
     addMessage(text, "user");
     saveGuestMessage(text, "user");
     
+    // SAVE USER MESSAGE TO FIREBASE
+if (firebaseAuthReady && firebaseAuthUser) {
+    try {
+        activeFirebaseChatId =
+            await window.MiniMeeraFirebase.saveChat(
+                activeFirebaseChatId,
+                text,
+                "user"
+            );
+    } catch (error) {
+        console.error("Firebase user message save error:", error);
+    }
+}
+    
     promptBox.value = "";
     promptBox.style.height = "auto";
 
@@ -828,6 +843,19 @@ chatForm.addEventListener("submit", async function(event) {
 
         loadingMessage.textContent = data.reply;
         saveGuestMessage(data.reply, "ai");
+        
+        // SAVE AI RESPONSE TO FIREBASE
+if (firebaseAuthReady && firebaseAuthUser && activeFirebaseChatId) {
+    try {
+        await window.MiniMeeraFirebase.saveChat(
+            activeFirebaseChatId,
+            data.reply,
+            "assistant"
+        );
+    } catch (error) {
+        console.error("Firebase AI response save error:", error);
+    }
+}
         
     } catch (error) {
 
