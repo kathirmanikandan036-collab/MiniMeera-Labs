@@ -786,7 +786,8 @@ chatForm.addEventListener("submit", async function(event) {
     welcome.style.display = "none";
 
     addMessage(text, "user");
-
+    saveGuestMessage(text, "user");
+    
     promptBox.value = "";
     promptBox.style.height = "auto";
 
@@ -824,7 +825,8 @@ chatForm.addEventListener("submit", async function(event) {
         }
 
         loadingMessage.textContent = data.reply;
-
+        saveGuestMessage(data.reply, "ai");
+        
     } catch (error) {
 
         loadingMessage.textContent =
