@@ -691,6 +691,74 @@ const welcome = document.getElementById("welcome");
 const chatArea = document.getElementById("chatArea");
 const chatForm = document.getElementById("chatForm");
 
+/* GUEST CHAT STORAGE */
+const GUEST_STORAGE_KEY = "minimeera_guest_chats_v1";
+let activeGuestChatId = null;
+let guestChats = [];
+
+try {
+    const savedGuestChats = localStorage.getItem(GUEST_STORAGE_KEY);
+    guestChats = savedGuestChats ? JSON.parse(savedGuestChats) : [];
+    if (!Array.isArray(guestChats)) guestChats = [];
+} catch (error) {
+    console.warn("Guest chat storage could not be loaded:", error);
+    guestChats = [];
+}
+
+function persistGuestChats() {
+    try {
+        localStorage.setItem(
+            GUEST_STORAGE_KEY,
+            JSON.stringify(guestChats)
+        );
+    } catch (error) {
+        console.warn("Guest chat storage could not be saved:", error);
+    }
+}
+
+function saveGuestMessage(content, role) {
+    const now = new Date().toISOString();
+
+    if (!activeGuestChatId) {
+        activeGuestChatId =
+            "guest_" + Date.now() + "_" +
+            Math.random().toString(36).slice(2, 8);
+
+        guestChats.unshift({
+            id: activeGuestChatId,
+            title: role === "user"
+                ? String(content).slice(0, 60)
+                : "New Chat",
+            createdAt: now,
+            updatedAt: now,
+            messages: []
+        });
+    }
+
+    const chat = guestChats.find(
+        item => item.id === activeGuestChatId
+    );
+
+    if (!chat) return;
+
+    if (
+        role === "user" &&
+        (!chat.messages || chat.messages.length === 0)
+    ) {
+        chat.title = String(content).slice(0, 60);
+    }
+
+    chat.messages = chat.messages || [];
+    chat.messages.push({
+        role,
+        content: String(content),
+        createdAt: now
+    });
+    chat.updatedAt = now;
+
+    persistGuestChats();
+}
+    
 /* AI API */
 
 const API_URL =
