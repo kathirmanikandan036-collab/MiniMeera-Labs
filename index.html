@@ -694,6 +694,8 @@ const chatForm = document.getElementById("chatForm");
 /* GUEST CHAT STORAGE */
 const GUEST_STORAGE_KEY = "minimeera_guest_chats_v1";
 let activeGuestChatId = null;
+let firebaseAuthUser = null;
+let firebaseAuthReady = false;
 let guestChats = [];
 
 try {
@@ -903,9 +905,9 @@ function newChat() {
 
 /* NAVIGATION */
 
-function selectSection(button, section) {
+async function selectSection(button, section) {
 
-    document.querySelectorAll(".nav-item").forEach(function(item) {
+    document.querySelectorAll(".nav-item").forEach(item => {
         item.classList.remove("active");
     });
 
@@ -913,17 +915,20 @@ function selectSection(button, section) {
 
     document.getElementById("pageTitle").textContent = section;
 
-    if (section !== "AI Chat") {
-
-        alert(
-            section +
-            " is not available yet. This feature will be built in a later version."
-        );
-
-    }
-
     closeSidebarOnMobile();
 
+    if (section === "AI Chat") {
+        document.getElementById("chatArea").style.display = "block";
+        document.querySelector(".composer-area").style.display = "block";
+        return;
+    }
+
+    if (section === "Chat History") {
+        await showChatHistory();
+        return;
+    }
+
+    alert(section + " is not connected yet.");
 }
 
 /* MOBILE SIDEBAR */
@@ -976,6 +981,25 @@ promptBox.addEventListener("keydown", function(event) {
 
 });
 
+window.addEventListener("minimeera-firebase-ready", function () {
+    const firebase = window.MiniMeeraFirebase;
+
+    if (!firebase) {
+        console.error("MiniMeera Firebase interface not found.");
+        return;
+    }
+
+    firebase.onAuthStateChanged(function (user) {
+        firebaseAuthUser = user || null;
+        firebaseAuthReady = true;
+
+        console.log(
+            firebaseAuthUser
+                ? "MiniMeera: User signed in."
+                : "MiniMeera: Guest mode."
+        );
+    });
+});
 </script>
 <!-- FIREBASE INTEGRATION START -->
 <script type="module">
@@ -1266,6 +1290,7 @@ window.MiniMeeraFirebase = {
 };
 
 console.log("MiniMeera Firebase initialized successfully.");
+window.dispatchEvent(new Event("minimeera-firebase-ready"));
 </script>
 <!-- FIREBASE INTEGRATION END -->
 </body>
