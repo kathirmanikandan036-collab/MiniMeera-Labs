@@ -1620,8 +1620,12 @@ function connectMiniMeeraAuth() {
     window.miniMeeraAuthConnected = true;
 
     firebase.onAuthStateChanged(function(user) {
-        updateLoginButton(user);
-    });
+    updateLoginButton(user);
+
+    if (user) {
+        closeAuthModal();
+    }
+});
 }
 
 window.addEventListener(
