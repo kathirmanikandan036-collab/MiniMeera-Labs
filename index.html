@@ -471,6 +471,128 @@ button {
         max-width: 95%;
     }
 }
+/* HEADER LOGIN BUTTONS */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-login {
+    padding: 8px 14px;
+    color: #ffffff;
+    background: #0755bd;
+    border: 1px solid #1269d8;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.header-login:hover {
+    filter: brightness(1.2);
+}
+
+.workspace {
+    cursor: pointer;
+}
+
+@media (max-width: 700px) {
+    .header-actions {
+        gap: 6px;
+    }
+
+    .header-login {
+        padding: 7px 10px;
+        font-size: 11px;
+    }
+}
+
+/* LOGIN MODAL */
+
+.auth-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.78);
+}
+
+.auth-box {
+    width: 100%;
+    max-width: 380px;
+    padding: 28px;
+    color: #ffffff;
+    background: #0b1428;
+    border: 1px solid #24446c;
+    border-radius: 18px;
+    text-align: center;
+}
+
+.auth-box input {
+    width: 100%;
+    margin: 8px 0;
+    padding: 13px;
+    color: #ffffff;
+    background: #091326;
+    border: 1px solid #24446c;
+    border-radius: 8px;
+    outline: none;
+}
+
+.auth-box button {
+    padding: 11px;
+    border: 0;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+#emailAuthBtn,
+#guestAuthBtn {
+    width: 100%;
+    margin-top: 12px;
+    color: white;
+    background: #0755bd;
+}
+
+#guestAuthBtn {
+    background: #172746;
+}
+
+.social-login {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 18px;
+}
+
+.google-login,
+.facebook-login {
+    width: 42px;
+    height: 42px;
+    border-radius: 50% !important;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.google-login {
+    color: #4285f4;
+    background: #ffffff;
+    border: 1px solid #dadce0 !important;
+}
+
+.facebook-login {
+    color: #ffffff;
+    background: #1877f2;
+}
+
+#authMessage {
+    color: #8dd7ff;
+    font-size: 12px;
+}
 </style>
 </head>
 
