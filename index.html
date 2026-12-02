@@ -1336,6 +1336,69 @@ window.MiniMeeraFirebase = {
 console.log("MiniMeera Firebase initialized successfully.");
 window.dispatchEvent(new Event("minimeera-firebase-ready"));
 </script>
+<!-- MINIMEERA LOGIN MODAL -->
+<div id="authModal" class="auth-modal" style="display:none;">
+    <div class="auth-box">
+
+        <h2>Welcome to MiniMeera AI</h2>
+        <p>Sign in to continue</p>
+
+        <input
+            type="email"
+            id="authEmail"
+            placeholder="Email ID"
+            autocomplete="email"
+        >
+
+        <input
+            type="password"
+            id="authPassword"
+            placeholder="Password"
+            autocomplete="current-password"
+        >
+
+        <button
+            type="button"
+            id="emailAuthBtn"
+            onclick="handleEmailAuth()"
+        >
+            Login
+        </button>
+
+        <button
+            type="button"
+            id="guestAuthBtn"
+            onclick="continueAsGuest()"
+        >
+            Continue as Guest
+        </button>
+
+        <div class="social-login">
+
+            <button
+                type="button"
+                class="google-login"
+                onclick="handleGoogleLogin()"
+                aria-label="Sign in with Google"
+            >
+                <span class="google-logo">G</span>
+            </button>
+
+            <button
+                type="button"
+                class="facebook-login"
+                onclick="handleFacebookLogin()"
+                aria-label="Sign in with Facebook"
+            >
+                <span>f</span>
+            </button>
+
+        </div>
+
+        <p id="authMessage"></p>
+
+    </div>
+</div>
 <!-- FIREBASE INTEGRATION END -->
 </body>
 </html>
