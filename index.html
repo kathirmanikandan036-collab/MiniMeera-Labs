@@ -1521,6 +1521,117 @@ window.dispatchEvent(new Event("minimeera-firebase-ready"));
 
     </div>
 </div>
+<script>
+/* MINIMEERA LOGIN CONTROLS */
+
+function showAuthMessage(message) {
+    const msg = document.getElementById("authMessage");
+    if (msg) msg.textContent = message;
+}
+
+function openAuthModal() {
+    if (firebaseAuthUser) {
+        if (confirm("Do you want to logout?")) {
+            window.MiniMeeraFirebase.logout()
+                .catch(error => showAuthMessage(error.message));
+        }
+        return;
+    }
+
+    const modal = document.getElementById("authModal");
+    if (modal) {
+        modal.style.display = "flex";
+        showAuthMessage("");
+    }
+}
+
+function closeAuthModal() {
+    const modal = document.getElementById("authModal");
+    if (modal) modal.style.display = "none";
+}
+
+function updateLoginButton(user) {
+    firebaseAuthUser = user || null;
+
+    const btn = document.getElementById("headerLoginBtn");
+    if (btn) btn.textContent = user ? "Logout" : "Login";
+
+    const name = document.querySelector(".profile strong");
+    const status = document.querySelector(".profile small");
+
+    if (name) name.textContent =
+        user ? (user.displayName || user.email) : "MiniMeera User";
+
+    if (status) status.textContent =
+        user ? "Signed in" : "Guest Mode";
+}
+
+async function handleEmailAuth() {
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+
+    if (!email || !password) {
+        showAuthMessage("Enter Email ID and Password.");
+        return;
+    }
+
+    try {
+        if (!window.MiniMeeraFirebase) {
+            throw new Error("Firebase is not ready.");
+        }
+
+        await window.MiniMeeraFirebase.loginEmail(email, password);
+        closeAuthModal();
+        document.getElementById("authPassword").value = "";
+    } catch (error) {
+        showAuthMessage(error.message);
+    }
+}
+
+function continueAsGuest() {
+    closeAuthModal();
+    updateLoginButton(null);
+}
+
+async function handleGoogleLogin() {
+    try {
+        await window.MiniMeeraFirebase.loginGoogle();
+        closeAuthModal();
+    } catch (error) {
+        showAuthMessage(error.message);
+    }
+}
+
+async function handleFacebookLogin() {
+    try {
+        await window.MiniMeeraFirebase.loginFacebook();
+        closeAuthModal();
+    } catch (error) {
+        showAuthMessage(error.message);
+    }
+}
+
+/* FIREBASE AUTH STATE */
+
+function connectMiniMeeraAuth() {
+    const firebase = window.MiniMeeraFirebase;
+    if (!firebase || window.miniMeeraAuthConnected) return;
+
+    window.miniMeeraAuthConnected = true;
+
+    firebase.onAuthStateChanged(function(user) {
+        updateLoginButton(user);
+    });
+}
+
+window.addEventListener(
+    "minimeera-firebase-ready",
+    connectMiniMeeraAuth
+);
+
+connectMiniMeeraAuth();
+
+</script>
 <!-- FIREBASE INTEGRATION END -->
 </body>
 </html>
