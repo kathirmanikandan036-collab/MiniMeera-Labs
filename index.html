@@ -1367,25 +1367,37 @@ function requireUser() {
 
 // USER PROFILE
 async function saveUserProfile(user) {
-  if (!user) return;
+    if (!user) return;
 
-  const profileRef = doc(db, "users", user.uid);
-  const snapshot = await getDoc(profileRef);
+    const profileRef = doc(db, "users", user.uid);
+    const snapshot = await getDoc(profileRef);
 
-  const profile = {
-    uid: user.uid,
-    email: user.email || "",
-    displayName: user.displayName || "",
-    photoURL: user.photoURL || "",
-    providerIds: user.providerData.map(p => p.providerId),
-    updatedAt: serverTimestamp()
-  };
+    const profile = {
+        display_name:
+            user.displayName ||
+            user.email?.split("@")[0] ||
+            "MiniMeera User",
 
-  if (!snapshot.exists()) {
-    profile.createdAt = serverTimestamp();
-  }
+        preferred_language: "ta",
 
-  await setDoc(profileRef, profile, { merge: true });
+        auth_provider:
+            user.providerData?.[0]?.providerId || "password",
+
+        email: user.email || null,
+
+        photo_url: user.photoURL || null
+    };
+
+    const profileData = {
+        profile: profile,
+        updated_at: serverTimestamp()
+    };
+
+    if (!snapshot.exists()) {
+        profileData.created_at = serverTimestamp();
+    }
+
+    await setDoc(profileRef, profileData, { merge: true });
 }
 
 // CREATE ACCOUNT
