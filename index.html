@@ -1107,11 +1107,131 @@ async function selectSection(button, section) {
     }
 
     if (section === "Chat History") {
-        await showChatHistory();
+        await renderFirebaseChatHistory();
         return;
     }
 
     alert(section + " is not connected yet.");
+}
+
+/* FIREBASE CHAT HISTORY */
+
+async function renderFirebaseChatHistory() {
+    const historyArea = document.getElementById("chatHistoryArea");
+    const historyList = document.getElementById("chatHistoryList");
+    const chatArea = document.getElementById("chatArea");
+    const composer = document.querySelector(".composer-area");
+
+    chatArea.style.display = "none";
+    composer.style.display = "none";
+    historyArea.style.display = "block";
+
+    historyList.replaceChildren();
+
+    const firebase = window.MiniMeeraFirebase;
+
+    if (!firebase || !firebase.auth.currentUser) {
+        historyList.textContent = "Please login to view your chat history.";
+        return;
+    }
+
+    historyList.textContent = "Loading chat history...";
+
+    try {
+        const chats = await firebase.getChatList();
+
+        historyList.replaceChildren();
+
+        if (!chats || chats.length === 0) {
+            historyList.textContent = "No previous conversations found.";
+            return;
+        }
+
+        chats.forEach(chat => {
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className = "history-item";
+
+            const title = document.createElement("strong");
+            title.textContent = chat.title || "New Conversation";
+
+            const date = document.createElement("small");
+
+            const updatedAt = chat.updatedAt;
+            date.textContent = updatedAt && updatedAt.toDate
+                ? updatedAt.toDate().toLocaleString()
+                : "";
+
+            item.append(title, date);
+
+            item.addEventListener("click", async () => {
+                await openFirebaseSavedChat(chat.id, chat.title);
+            });
+
+            historyList.appendChild(item);
+        });
+
+    } catch (error) {
+        console.error("Chat History Error:", error);
+        historyList.textContent =
+            "Unable to load chat history. Please try again.";
+    }
+}
+
+
+/* OPEN SAVED CONVERSATION */
+
+async function openFirebaseSavedChat(chatId, chatTitle) {
+    const historyList = document.getElementById("chatHistoryList");
+    const firebase = window.MiniMeeraFirebase;
+
+    historyList.replaceChildren();
+
+    const backButton = document.createElement("button");
+    backButton.type = "button";
+    backButton.textContent = "← Back to Chat History";
+    backButton.addEventListener("click", renderFirebaseChatHistory);
+
+    const heading = document.createElement("h3");
+    heading.textContent = chatTitle || "Conversation";
+
+    historyList.append(backButton, heading);
+
+    const loading = document.createElement("p");
+    loading.textContent = "Loading conversation...";
+    historyList.appendChild(loading);
+
+    try {
+        const messages = await firebase.getChatHistory(chatId);
+
+        loading.remove();
+
+        if (!messages || messages.length === 0) {
+            const empty = document.createElement("p");
+            empty.textContent = "No messages found.";
+            historyList.appendChild(empty);
+            return;
+        }
+
+        messages.forEach(message => {
+            const row = document.createElement("div");
+            row.className = "history-message";
+
+            const role = document.createElement("strong");
+            role.textContent =
+                message.role === "assistant" ? "MiniMeera AI" : "You";
+
+            const content = document.createElement("p");
+            content.textContent = message.content || "";
+
+            row.append(role, content);
+            historyList.appendChild(row);
+        });
+
+    } catch (error) {
+        console.error("Saved Chat Error:", error);
+        loading.textContent = "Unable to load this conversation.";
+    }
 }
 
 /* MOBILE SIDEBAR */
