@@ -1365,12 +1365,17 @@ function requireUser() {
   return auth.currentUser;
 }
 
+
 // USER PROFILE
 async function saveUserProfile(user) {
     if (!user) return;
 
     const profileRef = doc(db, "users", user.uid);
     const snapshot = await getDoc(profileRef);
+
+    const tokenResult = await user.getIdTokenResult();
+    const signInProvider =
+        tokenResult.claims.firebase?.sign_in_provider || "password";
 
     const profile = {
         display_name:
@@ -1380,13 +1385,15 @@ async function saveUserProfile(user) {
 
         preferred_language: "ta",
 
-        auth_provider:
-            user.providerData?.[0]?.providerId || "password",
-
-        email: user.email || null,
+        auth_provider: signInProvider,
 
         photo_url: user.photoURL || null
     };
+
+    // Add email only when it exists
+    if (user.email) {
+        profile.email = user.email;
+    }
 
     const profileData = {
         profile: profile,
@@ -1399,6 +1406,7 @@ async function saveUserProfile(user) {
 
     await setDoc(profileRef, profileData, { merge: true });
 }
+
 
 // CREATE ACCOUNT
 async function createAccount(email, password) {
