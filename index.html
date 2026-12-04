@@ -978,17 +978,7 @@ button {
                     </button>
 
                 </div>
-<div id="logoutModal" class="logout-modal">
-    <div class="logout-box">
-        <h3>Logout Confirmation</h3>
-        <p>Do you want to logout?</p>
 
-        <button onclick="closeLogoutConfirm()">Cancel</button>
-        <button class="logout-confirm" onclick="confirmLogout()">
-            Logout
-        </button>
-    </div>
-</div>
             </div>
 
             <div class="messages" id="messages"></div>
@@ -2078,17 +2068,18 @@ window.dispatchEvent(new Event("minimeera-firebase-ready"));
             autocomplete="email"
         >
 
-  <div id="logoutModal" class="logout-modal">
-    <div class="logout-box">
-        <h3>Logout Confirmation</h3>
-        <p>Do you want to logout?</p>
+        <input
+            type="password"
+            id="authPassword"
+            placeholder="Password"
+            autocomplete="current-password"
+        >
 
-        <button onclick="closeLogoutConfirm()">Cancel</button>
-        <button class="logout-confirm" onclick="confirmLogout()">
-            Logout
-        </button>
-    </div>
-</div>
+        <button
+            type="button"
+            id="emailAuthBtn"
+            onclick="handleEmailAuth()"
+        >
             Login
         </button>
 
@@ -2101,7 +2092,6 @@ window.dispatchEvent(new Event("minimeera-firebase-ready"));
         </button>
 
         <div class="social-login">
-
             <button
                 type="button"
                 class="google-login"
@@ -2119,21 +2109,33 @@ window.dispatchEvent(new Event("minimeera-firebase-ready"));
             >
                 <span>f</span>
             </button>
-
         </div>
 
         <p id="authMessage"></p>
-
     </div>
 </div>
+
+<!-- LOGOUT CONFIRMATION POPUP -->
+<div id="logoutModal" class="logout-modal">
+    <div class="logout-box">
+        <h3>Logout Confirmation</h3>
+        <p>Do you want to logout?</p>
+
+        <button onclick="closeLogoutConfirm()">Cancel</button>
+        <button class="logout-confirm" onclick="confirmLogout()">
+            Logout
+        </button>
+    </div>
+</div>
+
 <script>
 /* MINIMEERA LOGIN CONTROLS */
-
 function showAuthMessage(message) {
     const msg = document.getElementById("authMessage");
-    if (msg) msg.textContent = message;
+    if (msg) {
+        msg.textContent = message;
+    }
 }
-
 function openAuthModal() {
     if (firebaseAuthUser) {
         document.getElementById("logoutModal").style.display = "flex";
