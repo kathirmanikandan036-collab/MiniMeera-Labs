@@ -738,7 +738,39 @@ button {
     overflow-wrap: anywhere;
 }
 
-    
+.logout-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.75);
+    align-items: center;
+    justify-content: center;
+}
+
+.logout-box {
+    width: min(90%, 360px);
+    padding: 24px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    color: var(--text);
+    text-align: center;
+}
+
+.logout-box button {
+    padding: 10px 18px;
+    margin: 12px 5px 0;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    color: var(--text);
+    background: var(--sidebar);
+}
+
+.logout-box .logout-confirm {
+    background: var(--blue);
+    border-color: var(--blue);
+}    
 /* HIDE FEATURES RESERVED FOR FUTURE RELEASE */
 
 .sidebar button[onclick*="'Dashboard'"],
@@ -946,7 +978,17 @@ button {
                     </button>
 
                 </div>
+<div id="logoutModal" class="logout-modal">
+    <div class="logout-box">
+        <h3>Logout Confirmation</h3>
+        <p>Do you want to logout?</p>
 
+        <button onclick="closeLogoutConfirm()">Cancel</button>
+        <button class="logout-confirm" onclick="confirmLogout()">
+            Logout
+        </button>
+    </div>
+</div>
             </div>
 
             <div class="messages" id="messages"></div>
@@ -2095,10 +2137,7 @@ function showAuthMessage(message) {
 
 function openAuthModal() {
     if (firebaseAuthUser) {
-        if (confirm("Do you want to logout?")) {
-            window.MiniMeeraFirebase.logout()
-                .catch(error => showAuthMessage(error.message));
-        }
+        document.getElementById("logoutModal").style.display = "flex";
         return;
     }
 
@@ -2107,6 +2146,17 @@ function openAuthModal() {
         modal.style.display = "flex";
         showAuthMessage("");
     }
+}
+
+function closeLogoutConfirm() {
+    document.getElementById("logoutModal").style.display = "none";
+}
+
+function confirmLogout() {
+    closeLogoutConfirm();
+
+    window.MiniMeeraFirebase.logout()
+        .catch(error => showAuthMessage(error.message));
 }
 
 function closeAuthModal() {
