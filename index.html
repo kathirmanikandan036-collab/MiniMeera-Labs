@@ -686,14 +686,19 @@ button {
                 Settings
             </button>
 
-            <div class="profile">
-                <div class="avatar">M</div>
+            <button
+    type="button"
+    class="profile"
+    id="profileButton"
+    onclick="openProfile()"
+>
+    <div class="avatar" id="sidebarProfileAvatar">M</div>
 
-                <div>
-                    <strong>MiniMeera User</strong>
-                    <small>Personal Workspace</small>
-                </div>
-            </div>
+    <div>
+        <strong>MiniMeera User</strong>
+        <small>Personal Workspace</small>
+    </div>
+</button>
 
         </div>
 
@@ -801,7 +806,48 @@ button {
             <div class="messages" id="messages"></div>
 
         </section>
-        <!-- CHAT HISTORY AREA -->
+    <!-- PROFILE AREA -->
+<section
+    id="profileArea"
+    class="chat-history-area"
+    style="display: none;"
+>
+    <div class="history-header">
+        <h2>My Profile</h2>
+        <p>Your MiniMeera AI account details</p>
+    </div>
+
+    <div class="profile-card">
+
+        <div class="profile-avatar-large" id="profilePhoto">
+            M
+        </div>
+
+        <h2 id="profileName">MiniMeera User</h2>
+        <p id="profileEmail">Email not available</p>
+
+        <div class="profile-details">
+
+            <div>
+                <strong>Account ID</strong>
+                <p id="profileUid">Loading...</p>
+            </div>
+
+            <div>
+                <strong>Login Method</strong>
+                <p id="profileProvider">Loading...</p>
+            </div>
+
+            <div>
+                <strong>Account Status</strong>
+                <p id="profileStatus">Checking...</p>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+    <!-- CHAT HISTORY AREA -->
 <section
     class="chat-history-area"
     id="chatHistoryArea"
