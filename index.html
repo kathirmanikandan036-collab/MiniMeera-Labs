@@ -593,6 +593,19 @@ button {
     color: #8dd7ff;
     font-size: 12px;
 }
+/* HIDE FEATURES RESERVED FOR FUTURE RELEASE */
+
+.sidebar button[onclick*="'Dashboard'"],
+.sidebar button[onclick*="'API Keys'"],
+.sidebar button[onclick*="'Usage'"],
+.sidebar button[onclick*="'Settings'"] {
+    display: none !important;
+}
+
+/* Hide Developer Tools heading */
+.sidebar > .nav-label:nth-of-type(3) {
+    display: none !important;
+}
 </style>
 </head>
 
