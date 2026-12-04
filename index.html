@@ -149,7 +149,33 @@ button {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 13px 8px 3px;
+    width: 100%;
+    padding: 13px 8px 8px;
+
+    color: var(--text);
+    text-align: left;
+    font: inherit;
+
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.profile:hover {
+    background: #101f3a;
+    border-color: #19365e;
+}
+
+.profile:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+}
+
+.profile .avatar {
+    flex-shrink: 0;
 }
 
 .avatar {
@@ -2036,16 +2062,46 @@ function updateLoginButton(user) {
     firebaseAuthUser = user || null;
 
     const btn = document.getElementById("headerLoginBtn");
-    if (btn) btn.textContent = user ? "Logout" : "Login";
+    if (btn) {
+        btn.textContent = user ? "Logout" : "Login";
+    }
 
-    const name = document.querySelector(".profile strong");
-    const status = document.querySelector(".profile small");
+    const nameElement = document.querySelector(".profile strong");
+    const statusElement = document.querySelector(".profile small");
 
-    if (name) name.textContent =
-        user ? (user.displayName || user.email) : "MiniMeera User";
+    const displayName = user
+        ? (
+            user.displayName ||
+            user.email?.split("@")[0] ||
+            "MiniMeera User"
+        )
+        : "MiniMeera User";
 
-    if (status) status.textContent =
-        user ? "Signed in" : "Guest Mode";
+    const photoURL = user?.photoURL || null;
+
+    if (nameElement) {
+        nameElement.textContent = displayName;
+    }
+
+    if (statusElement) {
+        statusElement.textContent = user
+            ? "Signed in"
+            : "Guest Mode";
+    }
+
+    // Update sidebar profile picture immediately
+    updateProfileAvatar(
+        document.getElementById("sidebarProfileAvatar"),
+        photoURL,
+        displayName
+    );
+
+    // Refresh the profile page if it is currently open
+    const profileArea = document.getElementById("profileArea");
+
+    if (profileArea && profileArea.style.display !== "none") {
+        openProfile();
+    }
 }
 
 async function handleEmailAuth() {
