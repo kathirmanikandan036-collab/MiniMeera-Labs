@@ -527,6 +527,30 @@ button {
         max-width: 95%;
     }
 }
+    /* MOBILE HEADER AND CHAT SCROLL CONTROL */
+
+    .app {
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    .main {
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .topbar {
+        flex: 0 0 59px;
+    }
+
+    .chat-area {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+    }
 /* HEADER LOGIN BUTTONS */
 
 .header-actions {
