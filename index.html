@@ -1297,6 +1297,89 @@ function newChat() {
 
 /* NAVIGATION */
 
+
+/* PROFILE PAGE */
+
+function openProfile() {
+    const user = window.MiniMeeraFirebase?.auth?.currentUser || null;
+
+    const chatArea = document.getElementById("chatArea");
+    const historyArea = document.getElementById("chatHistoryArea");
+    const profileArea = document.getElementById("profileArea");
+    const composer = document.querySelector(".composer-area");
+
+    if (!profileArea) return;
+
+    chatArea.style.display = "none";
+    historyArea.style.display = "none";
+    profileArea.style.display = "block";
+    composer.style.display = "none";
+
+    document.getElementById("pageTitle").textContent = "My Profile";
+
+    document.querySelectorAll(".nav-item").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    closeSidebarOnMobile();
+
+    const name = user?.displayName ||
+        user?.email?.split("@")[0] ||
+        "MiniMeera User";
+
+    const email = user?.email || "Email not available";
+    const uid = user?.uid || "Guest account";
+
+    const providerId = user?.providerData?.[0]?.providerId || "guest";
+
+    const providerNames = {
+        "google.com": "Google",
+        "facebook.com": "Facebook",
+        "password": "Email / Password",
+        "guest": "Guest"
+    };
+
+    document.getElementById("profileName").textContent = name;
+    document.getElementById("profileEmail").textContent = email;
+    document.getElementById("profileUid").textContent = uid;
+    document.getElementById("profileProvider").textContent =
+        providerNames[providerId] || providerId;
+    document.getElementById("profileStatus").textContent =
+        user ? "Signed in" : "Guest Mode";
+
+    updateProfileAvatar(
+        document.getElementById("profilePhoto"),
+        user?.photoURL,
+        name
+    );
+
+    updateProfileAvatar(
+        document.getElementById("sidebarProfileAvatar"),
+        user?.photoURL,
+        name
+    );
+}
+
+function updateProfileAvatar(element, photoURL, name) {
+    if (!element) return;
+
+    element.replaceChildren();
+
+    if (photoURL) {
+        const image = document.createElement("img");
+        image.src = photoURL;
+        image.alt = "Profile photo";
+
+        image.onerror = function() {
+            element.textContent = (name || "M").charAt(0).toUpperCase();
+        };
+
+        element.appendChild(image);
+    } else {
+        element.textContent = (name || "M").charAt(0).toUpperCase();
+    }
+}
+
 async function selectSection(button, section) {
 
     document.querySelectorAll(".nav-item").forEach(item => {
@@ -1311,26 +1394,44 @@ async function selectSection(button, section) {
 
     const chatArea = document.getElementById("chatArea");
     const historyArea = document.getElementById("chatHistoryArea");
+    const profileArea = document.getElementById("profileArea");
     const composer = document.querySelector(".composer-area");
 
     if (section === "AI Chat") {
+
         historyArea.style.display = "none";
+        profileArea.style.display = "none";
         chatArea.style.display = "flex";
         composer.style.display = "block";
         welcome.style.display = "none";
+
         return;
     }
 
     if (section === "Chat History") {
+
         chatArea.style.display = "none";
+        profileArea.style.display = "none";
         composer.style.display = "none";
         historyArea.style.display = "block";
 
         await renderFirebaseChatHistory();
+
+        return;
+    }
+
+    if (section === "Profile") {
+
+        chatArea.style.display = "none";
+        historyArea.style.display = "none";
+        composer.style.display = "none";
+        profileArea.style.display = "block";
+
         return;
     }
 
     historyArea.style.display = "none";
+    profileArea.style.display = "none";
     chatArea.style.display = "none";
     composer.style.display = "none";
 
