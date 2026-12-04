@@ -1100,16 +1100,30 @@ async function selectSection(button, section) {
 
     closeSidebarOnMobile();
 
+    const chatArea = document.getElementById("chatArea");
+    const historyArea = document.getElementById("chatHistoryArea");
+    const composer = document.querySelector(".composer-area");
+
     if (section === "AI Chat") {
-        document.getElementById("chatArea").style.display = "block";
-        document.querySelector(".composer-area").style.display = "block";
+        historyArea.style.display = "none";
+        chatArea.style.display = "block";
+        composer.style.display = "block";
+        welcome.style.display = "none";
         return;
     }
 
     if (section === "Chat History") {
+        chatArea.style.display = "none";
+        composer.style.display = "none";
+        historyArea.style.display = "block";
+
         await renderFirebaseChatHistory();
         return;
     }
+
+    historyArea.style.display = "none";
+    chatArea.style.display = "none";
+    composer.style.display = "none";
 
     alert(section + " is not connected yet.");
 }
