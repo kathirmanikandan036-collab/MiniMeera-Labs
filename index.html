@@ -1205,44 +1205,53 @@ function useSuggestion(text) {
 
 function newChat() {
 
-    // Clear previous conversation from the screen
-    messages.innerHTML = "";
+    // Start a new chat generation
+    chatGeneration++;
 
-    // Reset active conversation IDs
+    // Reset current chat request state
+    isSendingInCurrentChat = false;
+
+    const sendButton = chatForm.querySelector(".send-button");
+    sendButton.disabled = false;
+
+    // Clear previous messages from screen
+    messages.replaceChildren();
+
+    // Reset active chat IDs
     activeGuestChatId = null;
     activeFirebaseChatId = null;
 
-    // Hide Chat History page
+    // Hide Chat History
     document.getElementById("chatHistoryArea").style.display = "none";
 
-    // Show new chat screen
+    // Show AI Chat
     chatArea.style.display = "flex";
     document.querySelector(".composer-area").style.display = "block";
 
     // Show welcome screen
     welcome.style.display = "block";
 
-    // Reset message input
+    // Reset input
     promptBox.value = "";
     promptBox.style.height = "auto";
 
     // Reset page title
     document.getElementById("pageTitle").textContent = "MiniMeera AI";
 
-    // Activate AI Chat navigation item
+    // Activate AI Chat navigation
     document.querySelectorAll(".nav-item").forEach(function(item) {
         item.classList.remove("active");
     });
 
     document.querySelectorAll(".nav-item")[0].classList.add("active");
 
-    // Reset chat scroll position
+    // Reset scroll
     chatArea.scrollTop = 0;
 
     // Close mobile sidebar
     closeSidebarOnMobile();
 
-    // Focus message input
+    // Focus input
     promptBox.focus();
 
 }
