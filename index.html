@@ -1065,18 +1065,25 @@ function useSuggestion(text) {
 function newChat() {
 
     messages.innerHTML = "";
+
     activeGuestChatId = null;
-    
-    welcome.style.display = "block";
+    activeFirebaseChatId = null;
+
+    const historyArea = document.getElementById("chatHistoryArea");
+
+    historyArea.style.display = "none";
+    chatArea.style.display = "block";
+
+    document.querySelector(".composer-area").style.display = "block";
+
+    welcome.style.display = "none";
 
     promptBox.value = "";
-
     promptBox.style.height = "auto";
 
-    document.getElementById("pageTitle").textContent =
-        "MiniMeera AI";
+    document.getElementById("pageTitle").textContent = "AI Chat";
 
-    document.querySelectorAll(".nav-item").forEach(function(item) {
+    document.querySelectorAll(".nav-item").forEach(item => {
         item.classList.remove("active");
     });
 
@@ -1084,6 +1091,7 @@ function newChat() {
 
     closeSidebarOnMobile();
 
+    promptBox.focus();
 }
 
 /* NAVIGATION */
