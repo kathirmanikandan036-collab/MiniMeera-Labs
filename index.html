@@ -853,6 +853,8 @@ let firebaseAuthUser = null;
 let firebaseAuthReady = false;
 let activeFirebaseChatId = null;
 let guestChats = [];
+let chatGeneration = 0;
+let isSendingInCurrentChat = false;
 
 try {
     const savedGuestChats = localStorage.getItem(GUEST_STORAGE_KEY);
