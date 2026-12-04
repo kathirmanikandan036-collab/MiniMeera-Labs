@@ -949,14 +949,142 @@ chatForm.addEventListener("submit", async function(event) {
 
     const text = promptBox.value.trim();
 
-    if (!text) {
+    if (!text || isSendingInCurrentChat) {
         return;
     }
+
+    const requestGeneration = chatGeneration;
+    const requestUser = firebaseAuthReady
+        ? firebaseAuthUser
+        : null;
+
+    isSendingInCurrentChat = true;
+
+    const sendButton = this.querySelector(".send-button");
+    sendButton.disabled = true;
 
     welcome.style.display = "none";
 
     addMessage(text, "user");
-    saveGuestMessage(text, "user");
+
+    promptBox.value = "";
+    promptBox.style.height = "auto";
+
+    // GUEST CHAT SAVE
+    let requestGuestChatId = null;
+
+    if (!requestUser) {
+        requestGuestChatId = saveGuestMessage(text, "user");
+    }
+
+    // FIREBASE CHAT SAVE
+    let requestFirebaseChatId = activeFirebaseChatId;
+
+    if (requestUser) {
+        try {
+            requestFirebaseChatId =
+                await window.MiniMeeraFirebase.saveChat(
+                    requestFirebaseChatId,
+                    text,
+                    "user"
+                );
+
+            if (requestGeneration === chatGeneration) {
+                activeFirebaseChatId = requestFirebaseChatId;
+            }
+
+        } catch (error) {
+            console.error(
+                "Firebase user message save error:",
+                error
+            );
+        }
+    }
+
+    const loadingMessage = addMessage(
+        "MiniMeera AI பதில் தயாரிக்கிறது...",
+        "ai"
+    );
+
+    try {
+
+        const response = await fetch(ACTIVE_API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: text
+            })
+        });
+
+        const data = await response.json();
+
+        if (
+            !response.ok ||
+            !data.success ||
+            !data.reply
+        ) {
+            throw new Error(
+                data.error || "AI request failed"
+            );
+        }
+
+        // SAVE GUEST RESPONSE TO ITS ORIGINAL CHAT
+        if (!requestUser && requestGuestChatId) {
+            saveGuestMessage(
+                data.reply,
+                "ai",
+                requestGuestChatId
+            );
+        }
+
+        // SAVE FIREBASE RESPONSE TO ITS ORIGINAL CHAT
+        if (requestUser && requestFirebaseChatId) {
+            try {
+                await window.MiniMeeraFirebase.saveChat(
+                    requestFirebaseChatId,
+                    data.reply,
+                    "assistant"
+                );
+            } catch (error) {
+                console.error(
+                    "Firebase AI response save error:",
+                    error
+                );
+            }
+        }
+
+        // UPDATE SCREEN ONLY IF THIS IS STILL THE SAME CHAT
+        if (requestGeneration === chatGeneration) {
+            loadingMessage.textContent = data.reply;
+        }
+
+    } catch (error) {
+
+        if (requestGeneration === chatGeneration) {
+            loadingMessage.textContent =
+                "MiniMeera AI சேவையை இப்போது அணுக முடியவில்லை. மீண்டும் முயற்சி செய்.";
+        }
+
+        console.error(
+            "MiniMeera AI API error:",
+            error
+        );
+
+    } finally {
+
+        // DO NOT CHANGE THE NEW CHAT'S BUTTON STATE
+        // FROM AN OLD REQUEST
+        if (requestGeneration === chatGeneration) {
+            isSendingInCurrentChat = false;
+            sendButton.disabled = false;
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+    }
+
+});
     
     // SAVE USER MESSAGE TO FIREBASE
 if (firebaseAuthReady && firebaseAuthUser) {
