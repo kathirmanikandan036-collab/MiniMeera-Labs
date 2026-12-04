@@ -876,16 +876,18 @@ function persistGuestChats() {
     }
 }
 
-function saveGuestMessage(content, role) {
+function saveGuestMessage(content, role, chatIdOverride = null) {
     const now = new Date().toISOString();
 
-    if (!activeGuestChatId) {
-        activeGuestChatId =
+    let targetChatId = chatIdOverride || activeGuestChatId;
+
+    if (!targetChatId) {
+        targetChatId =
             "guest_" + Date.now() + "_" +
             Math.random().toString(36).slice(2, 8);
 
         guestChats.unshift({
-            id: activeGuestChatId,
+            id: targetChatId,
             title: role === "user"
                 ? String(content).slice(0, 60)
                 : "New Chat",
@@ -893,13 +895,17 @@ function saveGuestMessage(content, role) {
             updatedAt: now,
             messages: []
         });
+
+        if (!chatIdOverride) {
+            activeGuestChatId = targetChatId;
+        }
     }
 
     const chat = guestChats.find(
-        item => item.id === activeGuestChatId
+        item => item.id === targetChatId
     );
 
-    if (!chat) return;
+    if (!chat) return null;
 
     if (
         role === "user" &&
@@ -909,14 +915,18 @@ function saveGuestMessage(content, role) {
     }
 
     chat.messages = chat.messages || [];
+
     chat.messages.push({
         role,
         content: String(content),
         createdAt: now
     });
+
     chat.updatedAt = now;
 
     persistGuestChats();
+
+    return targetChatId;
 }
     
 /* AI API */
