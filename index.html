@@ -1386,6 +1386,7 @@ function newChat() {
 
     // Clear previous messages from screen
     messages.replaceChildren();
+     activeAnswerNotice = null;
 
     // Reset active chat IDs
     activeGuestChatId = null;
@@ -1669,20 +1670,39 @@ async function openFirebaseSavedChat(chatId, chatTitle) {
             return;
         }
 
-        messages.forEach(message => {
-            const row = document.createElement("div");
-            row.className = "history-message";
+       let lastAssistantRow = null;
 
-            const role = document.createElement("strong");
-            role.textContent =
-                message.role === "assistant" ? "MiniMeera AI" : "You";
+messages.forEach(message => {
+    const row = document.createElement("div");
+    row.className = "history-message";
 
-            const content = document.createElement("p");
-            content.textContent = message.content || "";
+    const role = document.createElement("strong");
+    role.textContent =
+        message.role === "assistant" ? "MiniMeera AI" : "You";
 
-            row.append(role, content);
-            historyList.appendChild(row);
-        });
+    const content = document.createElement("p");
+    content.textContent = message.content || "";
+
+    row.append(role, content);
+    historyList.appendChild(row);
+
+    if (message.role === "assistant") {
+        lastAssistantRow = row;
+    }
+});
+
+if (lastAssistantRow) {
+    const notice = document.createElement("div");
+
+    notice.textContent =
+        "⚠️ MiniMeera AI தவறுகள் செய்யலாம். முக்கியமான தகவலைச் சரிபாருங்கள்.";
+
+    notice.style.fontSize = "11px";
+    notice.style.color = "#8b9bb5";
+    notice.style.margin = "5px 0 12px 12px";
+
+    lastAssistantRow.after(notice);
+}
 
     } catch (error) {
         console.error("Saved Chat Error:", error);
