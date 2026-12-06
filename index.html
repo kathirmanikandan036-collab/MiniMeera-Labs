@@ -680,7 +680,38 @@ button {
 .attach-button:active {
     transform: scale(.95);
 }
+/* PLUS BUTTON ATTACHMENT MENU */
 
+.attach-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 220px;
+    margin: 0 0 10px;
+    padding: 10px;
+    background: #0b1428;
+    border: 1px solid #245080;
+    border-radius: 12px;
+}
+
+.attach-menu[hidden] {
+    display: none;
+}
+
+.attach-menu button {
+    width: 100%;
+    padding: 12px;
+    color: #f4f8ff;
+    text-align: left;
+    background: #102747;
+    border: 1px solid #245080;
+    border-radius: 8px;
+}
+
+.attach-menu button:hover {
+    background: #173c68;
+    border-color: #16c8ff;
+}
 .notice {
     display: none;
     margin: 10px 0 0;
@@ -1343,7 +1374,31 @@ button {
 >
     +
 </button>
+<div class="attach-menu" id="attachMenu" hidden>
+    <button type="button" id="addPhotoButton">
+        📷 புகைப்படம் சேர்க்க
+    </button>
 
+    <button type="button" id="addFileButton">
+        📁 கோப்பு சேர்க்க
+    </button>
+
+    <button type="button" id="addDocumentButton">
+        📄 ஆவணம் சேர்க்க
+    </button>
+</div>
+
+<input type="file" id="photoInput" accept="image/*" multiple hidden>
+
+<input type="file" id="fileInput" multiple hidden>
+
+<input
+    type="file"
+    id="documentInput"
+    accept=".pdf,.doc,.docx,.txt,.rtf,.xls,.xlsx,.ppt,.pptx"
+    multiple
+    hidden
+>
 <button
     class="mic-button"
     type="button"
@@ -1452,6 +1507,17 @@ const welcome = document.getElementById("welcome");
 const chatArea = document.getElementById("chatArea");
 const chatForm = document.getElementById("chatForm");
 const attachButton = document.getElementById("attachButton");
+const attachMenu = document.getElementById("attachMenu");
+
+const photoInput = document.getElementById("photoInput");
+const fileInput = document.getElementById("fileInput");
+const documentInput = document.getElementById("documentInput");
+
+const addPhotoButton = document.getElementById("addPhotoButton");
+const addFileButton = document.getElementById("addFileButton");
+const addDocumentButton = document.getElementById("addDocumentButton");
+
+let selectedAttachments = [];
 const micButton = document.getElementById("micButton");
 const voiceStopButton = document.getElementById("voiceStopButton");
 const micStatus = document.getElementById("micStatus");
@@ -1674,7 +1740,51 @@ if (SpeechRecognition) {
             "இந்த உலாவியில் குரல் உள்ளீடு ஆதரிக்கப்படவில்லை.";
     });
 }
+/* PLUS BUTTON ATTACHMENT HANDLERS */
 
+attachButton.addEventListener("click", function () {
+    attachMenu.hidden = !attachMenu.hidden;
+});
+
+addPhotoButton.addEventListener("click", function () {
+    attachMenu.hidden = true;
+    photoInput.click();
+});
+
+addFileButton.addEventListener("click", function () {
+    attachMenu.hidden = true;
+    fileInput.click();
+});
+
+addDocumentButton.addEventListener("click", function () {
+    attachMenu.hidden = true;
+    documentInput.click();
+});
+
+function addSelectedAttachments(input) {
+    const newFiles = Array.from(input.files || []);
+
+    selectedAttachments.push(...newFiles);
+
+    console.log(
+        "Selected attachments:",
+        selectedAttachments.map(file => file.name)
+    );
+
+    input.value = "";
+}
+
+photoInput.addEventListener("change", function () {
+    addSelectedAttachments(this);
+});
+
+fileInput.addEventListener("change", function () {
+    addSelectedAttachments(this);
+});
+
+documentInput.addEventListener("change", function () {
+    addSelectedAttachments(this);
+});
 /* SEND MESSAGE */
 
 chatForm.addEventListener("submit", async function(event) {
