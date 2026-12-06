@@ -770,7 +770,77 @@ button {
 .logout-box .logout-confirm {
     background: var(--blue);
     border-color: var(--blue);
-}    
+} 
+
+/* MINIMEERA LAB - CHAT HISTORY */
+
+.history-list {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 0;
+}
+
+.history-item {
+    appearance: none;
+    -webkit-appearance: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    min-width: 0;
+    padding: 16px 18px;
+
+    color: #f4f8ff;
+    text-align: left;
+    font-family: inherit;
+
+    background: linear-gradient(
+        110deg,
+        #0b1428,
+        #102447
+    );
+
+    border: 1px solid #17385d;
+    border-left: 3px solid #087cff;
+    border-radius: 10px;
+
+    cursor: pointer;
+    transition: background .2s ease,
+                border-color .2s ease;
+}
+
+.history-item:hover {
+    background: linear-gradient(
+        110deg,
+        #102545,
+        #12345e
+    );
+    border-color: #087cff;
+    border-left-color: #16c8ff;
+}
+
+.history-item:focus-visible {
+    outline: 2px solid #16c8ff;
+    outline-offset: 2px;
+}
+
+.history-item strong {
+    display: block;
+    width: 100%;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* Hide date and time */
+.history-item small {
+    display: none;
+}
+
 /* HIDE FEATURES RESERVED FOR FUTURE RELEASE */
 
 .sidebar button[onclick*="'Dashboard'"],
