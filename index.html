@@ -511,6 +511,149 @@ button {
     display: none;
 }
 
+/* MINIMEERA VOICE CORE - DOT EDITION */
+
+.voice-visualizer {
+    display: none;
+    flex: 1;
+    min-width: 0;
+    height: 64px;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.voice-visualizer.active {
+    display: flex;
+}
+
+.voice-wave {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex: 1;
+    height: 48px;
+}
+
+.voice-wave span {
+    width: 4px;
+    height: 8px;
+    border-radius: 10px;
+    background: linear-gradient(
+        180deg,
+        #20eaff,
+        #477cff,
+        #bd55ff
+    );
+    box-shadow: 0 0 10px #16c8ff;
+    animation: miniMeeraWave .75s ease-in-out infinite alternate;
+}
+
+.voice-wave span:nth-child(3n) {
+    animation-delay: .15s;
+}
+
+.voice-wave span:nth-child(3n + 1) {
+    animation-delay: .3s;
+}
+
+@keyframes miniMeeraWave {
+    from {
+        height: 7px;
+        opacity: .55;
+    }
+    to {
+        height: 38px;
+        opacity: 1;
+    }
+}
+
+.voice-core {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    position: relative;
+    border: 2px solid #16c8ff;
+    border-radius: 50%;
+    box-shadow:
+        0 0 12px #087cff,
+        inset 0 0 14px #087cff;
+}
+
+.voice-core::before,
+.voice-core::after {
+    content: "";
+    position: absolute;
+    inset: -9px;
+    border: 2px solid rgba(22, 200, 255, .55);
+    border-radius: 50%;
+    animation: miniMeeraPulse 1.8s ease-out infinite;
+}
+
+.voice-core::after {
+    animation-delay: .9s;
+}
+
+.voice-core-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #16eaff;
+    box-shadow: 0 0 18px #16c8ff;
+}
+
+@keyframes miniMeeraPulse {
+    from {
+        transform: scale(.8);
+        opacity: .9;
+    }
+    to {
+        transform: scale(1.55);
+        opacity: 0;
+    }
+}
+
+/* ACTIVE VOICE MODE */
+
+.composer.voice-listening textarea {
+    display: none;
+}
+
+.composer.voice-listening .voice-visualizer {
+    display: flex;
+}
+
+.composer.voice-listening .send-button {
+    display: none;
+}
+
+.composer.voice-listening .mic-button {
+    color: white;
+    background: #481c35;
+    border-color: #ff4d72;
+    box-shadow: 0 0 12px rgba(255, 77, 114, .5);
+}
+
+.composer.voice-listening .mic-button svg {
+    display: none;
+}
+
+.composer.voice-listening .mic-button::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    background: white;
+    border-radius: 2px;
+}
+
+.composer.voice-listening .mic-status {
+    color: #16c8ff;
+}
+
 /* ATTACH BUTTON */
 
 .attach-button {
