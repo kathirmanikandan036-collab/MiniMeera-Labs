@@ -1543,6 +1543,7 @@ if (SpeechRecognition) {
 
     recognition.onstart = function () {
         isListening = true;
+        chatForm.classList.add("voice-listening");
         micButton.classList.add("listening");
         micStatus.textContent = "கேட்கிறேன்...";
     };
@@ -1573,6 +1574,7 @@ if (SpeechRecognition) {
 
     recognition.onend = function () {
         isListening = false;
+        chatForm.classList.remove("voice-listening");
         micButton.classList.remove("listening");
         micStatus.textContent = "";
     };
