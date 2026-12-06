@@ -489,12 +489,34 @@ button {
     background: #173c68;
     border-color: #16c8ff;
 }
-    
-.mic-button.listening {
-    color: #ff4d4f;
-}
-    
+        
 .mic-button:active {
+    transform: scale(.95);
+}
+
+/* VOICE STOP AND SEND BUTTON */
+
+.voice-stop-button {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    display: none;
+    place-items: center;
+    color: #16c8ff;
+    background: #102747;
+    border: 1px solid #16c8ff;
+    border-radius: 11px;
+    box-shadow: 0 0 12px rgba(22, 200, 255, .25);
+    transition: all .2s ease;
+}
+
+.voice-stop-button:hover {
+    color: #ffffff;
+    background: #087cff;
+    border-color: #16c8ff;
+}
+
+.voice-stop-button:active {
     transform: scale(.95);
 }
 
@@ -598,25 +620,6 @@ button {
     animation-delay: .9s;
 }
 
-.voice-core-dot {
-    width: 13px;
-    height: 13px;
-    border-radius: 50%;
-    background: #16eaff;
-    box-shadow: 0 0 18px #16c8ff;
-}
-
-@keyframes miniMeeraPulse {
-    from {
-        transform: scale(.8);
-        opacity: .9;
-    }
-    to {
-        transform: scale(1.55);
-        opacity: 0;
-    }
-}
-
 /* ACTIVE VOICE MODE */
 
 .composer.voice-listening textarea {
@@ -628,7 +631,22 @@ button {
 }
 
 .composer.voice-listening .send-button {
-    display: none;
+    display: grid;
+}
+
+.composer.voice-listening .voice-stop-button {
+    display: grid;
+}
+
+.composer.voice-listening .mic-button {
+    color: #16c8ff;
+    background: #102747;
+    border-color: #16c8ff;
+    box-shadow: 0 0 12px rgba(22, 200, 255, .25);
+}
+
+.composer.voice-listening .mic-status {
+    color: #16c8ff;
 }
 
 .composer.voice-listening .mic-button {
@@ -1333,6 +1351,7 @@ button {
    
     <form class="composer" id="chatForm">
      
+
 <button
     class="attach-button"
     type="button"
@@ -1343,31 +1362,6 @@ button {
     +
 </button>
 
-        <textarea
-            id="prompt"
-            rows="1"
-            placeholder="Message MiniMeera AI..."
-            aria-label="Message MiniMeera AI"
-        ></textarea>
-
-<div class="voice-visualizer" id="voiceVisualizer" aria-hidden="true">
-
-    <div class="voice-wave">
-        <span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span>
-    </div>
-
-    <div class="voice-core">
-        <div class="voice-core-dot"></div>
-    </div>
-
-    <div class="voice-wave">
-        <span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span>
-    </div>
-
-</div>
-          
 <button
     class="mic-button"
     type="button"
@@ -1393,11 +1387,59 @@ button {
     </svg>
 </button>
 
-        <button
-            class="send-button"
-            type="submit"
-            aria-label="Send message"
-        >↑</button>
+<textarea
+    id="prompt"
+    rows="1"
+    placeholder="Message MiniMeera AI..."
+    aria-label="Message MiniMeera AI"
+></textarea>
+
+<div class="voice-visualizer" id="voiceVisualizer" aria-hidden="true">
+    <div class="voice-wave">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="voice-core">
+        <div class="voice-core-dot"></div>
+    </div>
+
+    <div class="voice-wave">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+    </div>
+</div>
+
+<button
+    class="voice-stop-button"
+    type="button"
+    id="voiceStopButton"
+    aria-label="Stop voice and send"
+    title="Stop and send"
+>
+    <svg
+        width="21"
+        height="21"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+    >
+        <path d="M5 12.5l4.5 4.5L19 7"></path>
+    </svg>
+</button>
+
+<button
+    class="send-button"
+    type="submit"
+    aria-label="Send message"
+>
+    ↑
+</button>
+
 
     </form>
 
