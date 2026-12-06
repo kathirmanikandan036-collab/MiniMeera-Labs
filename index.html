@@ -649,25 +649,6 @@ button {
     color: #16c8ff;
 }
 
-.composer.voice-listening .mic-button {
-    color: white;
-    background: #481c35;
-    border-color: #ff4d72;
-    box-shadow: 0 0 12px rgba(255, 77, 114, .5);
-}
-
-.composer.voice-listening .mic-button svg {
-    display: none;
-}
-
-.composer.voice-listening .mic-button::before {
-    content: "";
-    width: 12px;
-    height: 12px;
-    background: white;
-    border-radius: 2px;
-}
-
 .composer.voice-listening .mic-status {
     color: #16c8ff;
 }
@@ -1471,6 +1452,7 @@ const chatArea = document.getElementById("chatArea");
 const chatForm = document.getElementById("chatForm");
 const attachButton = document.getElementById("attachButton");
 const micButton = document.getElementById("micButton");
+const voiceStopButton = document.getElementById("voiceStopButton");
 const micStatus = document.getElementById("micStatus");
 
 /* GUEST CHAT STORAGE */
@@ -1576,57 +1558,113 @@ const SpeechRecognition =
 
 let recognition = null;
 let isListening = false;
+let shouldSendVoiceText = false;
+let voiceBaseText = "";
+let voiceErrorMessage = "";
 
 if (SpeechRecognition) {
     recognition = new SpeechRecognition();
+
     recognition.lang = "ta-IN";
     recognition.continuous = true;
     recognition.interimResults = true;
 
     recognition.onstart = function () {
         isListening = true;
+        shouldSendVoiceText = false;
+        voiceErrorMessage = "";
+
+        voiceBaseText = promptBox.value.trim();
+
         chatForm.classList.add("voice-listening");
         micButton.classList.add("listening");
+
         micStatus.textContent = "கேட்கிறேன்...";
     };
 
     recognition.onresult = function (event) {
-        let transcript = "";
+        let finalTranscript = "";
+        let interimTranscript = "";
 
-        for (
-            let i = event.resultIndex;
-            i < event.results.length;
-            i++
-        ) {
-            transcript += event.results[i][0].transcript;
+        for (let i = 0; i < event.results.length; i++) {
+            const transcript =
+                event.results[i][0].transcript;
+
+            if (event.results[i].isFinal) {
+                finalTranscript += transcript + " ";
+            } else {
+                interimTranscript += transcript;
+            }
         }
 
-        if (transcript.trim()) {
-            promptBox.value = transcript;
-            promptBox.dispatchEvent(
-                new Event("input", { bubbles: true })
-            );
-        }
+        const voiceText =
+            (finalTranscript + interimTranscript).trim();
+
+        promptBox.value = [voiceBaseText, voiceText]
+            .filter(Boolean)
+            .join(" ")
+            .trim();
+
+        promptBox.dispatchEvent(
+            new Event("input", { bubbles: true })
+        );
     };
 
     recognition.onerror = function (event) {
-        micStatus.textContent =
+        shouldSendVoiceText = false;
+
+        voiceErrorMessage =
             "மைக் பிழை: " + event.error;
     };
 
     recognition.onend = function () {
         isListening = false;
+
         chatForm.classList.remove("voice-listening");
         micButton.classList.remove("listening");
-        micStatus.textContent = "";
+
+        const shouldSend = shouldSendVoiceText;
+        shouldSendVoiceText = false;
+
+        micStatus.textContent = voiceErrorMessage;
+        voiceErrorMessage = "";
+
+        if (shouldSend) {
+            const voiceText = promptBox.value.trim();
+
+            if (voiceText) {
+                chatForm.requestSubmit();
+            }
+        }
     };
 
     micButton.addEventListener("click", function () {
         if (isListening) {
-            recognition.stop();
-        } else {
-            recognition.start();
+            return;
         }
+
+        shouldSendVoiceText = false;
+        voiceErrorMessage = "";
+
+        try {
+            recognition.start();
+        } catch (error) {
+            micStatus.textContent =
+                "மைக் தொடங்க முடியவில்லை. மீண்டும் முயற்சி செய்.";
+
+            console.error("Voice start error:", error);
+        }
+    });
+
+    voiceStopButton.addEventListener("click", function () {
+        if (!isListening) {
+            return;
+        }
+
+        shouldSendVoiceText = true;
+        micStatus.textContent = "அனுப்பப்படுகிறது...";
+
+        recognition.stop();
     });
 
 } else {
