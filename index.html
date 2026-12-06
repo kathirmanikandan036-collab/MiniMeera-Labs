@@ -467,6 +467,73 @@ button {
     cursor: not-allowed;
 }
 
+
+/* MICROPHONE BUTTON */
+
+.mic-button {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    color: #8dd7ff;
+    background: #102747;
+    border: 1px solid #245080;
+    border-radius: 11px;
+    font-size: 19px;
+    transition: all .2s ease;
+}
+
+.mic-button:hover {
+    color: #ffffff;
+    background: #173c68;
+    border-color: #16c8ff;
+}
+
+.mic-button:active {
+    transform: scale(.95);
+}
+
+/* MICROPHONE STATUS */
+
+.mic-status {
+    margin: 6px auto 0;
+    color: #16c8ff;
+    text-align: center;
+    font-size: 12px;
+}
+
+.mic-status:empty {
+    display: none;
+}
+
+/* ATTACH BUTTON */
+
+.attach-button {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    color: #8dd7ff;
+    background: #102747;
+    border: 1px solid #245080;
+    border-radius: 11px;
+    font-size: 25px;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.attach-button:hover {
+    color: #ffffff;
+    background: #173c68;
+    border-color: #16c8ff;
+}
+
+.attach-button:active {
+    transform: scale(.95);
+}
+
 .notice {
     margin: 10px 0 0;
     color: #63738f;
@@ -1113,30 +1180,57 @@ button {
         <p>Loading chat history...</p>
     </div>
 </section>
-        <footer class="composer-area">
+    
+<footer class="composer-area">
+   
+    <form class="composer" id="chatForm">
+     
+<button
+    class="attach-button"
+    type="button"
+    id="attachButton"
+    aria-label="Attach files"
+    title="Attach files"
+>
+    +
+</button>
 
-            <form class="composer" id="chatForm">
+        <textarea
+            id="prompt"
+            rows="1"
+            placeholder="Message MiniMeera AI..."
+            aria-label="Message MiniMeera AI"
+        ></textarea>
 
-                <textarea
-                    id="prompt"
-                    rows="1"
-                    placeholder="Message MiniMeera AI..."
-                    aria-label="Message MiniMeera AI"
-                ></textarea>
+        <button
+            class="mic-button"
+            type="button"
+            id="micButton"
+            aria-label="Voice typing"
+            title="Speak to type"
+        >
+            🎙
+        </button>
 
-                <button
-                    class="send-button"
-                    type="submit"
-                    aria-label="Send message"
-                >↑</button>
+        <button
+            class="send-button"
+            type="submit"
+            aria-label="Send message"
+        >↑</button>
 
-            </form>
+    </form>
 
-            <p class="notice">
-                MiniMeera AI · Connected to AI service.
-            </p>
+    <p class="notice">
+        MiniMeera AI · Connected to AI service.
+    </p>
 
-        </footer>
+    <p
+        id="micStatus"
+        class="mic-status"
+        aria-live="polite"
+    ></p>
+
+</footer>
 
     </main>
 
@@ -1152,6 +1246,9 @@ const messages = document.getElementById("messages");
 const welcome = document.getElementById("welcome");
 const chatArea = document.getElementById("chatArea");
 const chatForm = document.getElementById("chatForm");
+const attachButton = document.getElementById("attachButton");
+const micButton = document.getElementById("micButton");
+const micStatus = document.getElementById("micStatus");
 
 /* GUEST CHAT STORAGE */
 const GUEST_STORAGE_KEY = "minimeera_guest_chats_v1";
@@ -1248,6 +1345,71 @@ const USE_LOCAL_API = false;
 const ACTIVE_API_URL = USE_LOCAL_API
   ? LOCAL_API_URL
   : API_URL;
+
+/* VOICE TYPING */
+
+const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+let recognition = null;
+let isListening = false;
+
+if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = "ta-IN";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    recognition.onstart = function () {
+        isListening = true;
+        micButton.textContent = "🔴";
+        micStatus.textContent = "கேட்கிறேன்...";
+    };
+
+    recognition.onresult = function (event) {
+        let transcript = "";
+
+        for (
+            let i = event.resultIndex;
+            i < event.results.length;
+            i++
+        ) {
+            transcript += event.results[i][0].transcript;
+        }
+
+        if (transcript.trim()) {
+            promptBox.value = transcript;
+            promptBox.dispatchEvent(
+                new Event("input", { bubbles: true })
+            );
+        }
+    };
+
+    recognition.onerror = function (event) {
+        micStatus.textContent =
+            "மைக் பிழை: " + event.error;
+    };
+
+    recognition.onend = function () {
+        isListening = false;
+        micButton.textContent = "🎙️";
+        micStatus.textContent = "";
+    };
+
+    micButton.addEventListener("click", function () {
+        if (isListening) {
+            recognition.stop();
+        } else {
+            recognition.start();
+        }
+    });
+
+} else {
+    micButton.addEventListener("click", function () {
+        micStatus.textContent =
+            "இந்த உலாவியில் குரல் உள்ளீடு ஆதரிக்கப்படவில்லை.";
+    });
+}
 
 /* SEND MESSAGE */
 
