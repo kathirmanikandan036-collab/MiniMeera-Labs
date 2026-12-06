@@ -480,7 +480,7 @@ button {
     background: #102747;
     border: 1px solid #245080;
     border-radius: 11px;
-    font-size: 19px;
+    font-size: 0;
     transition: all .2s ease;
 }
 
@@ -489,7 +489,11 @@ button {
     background: #173c68;
     border-color: #16c8ff;
 }
-
+    
+.mic-button.listening {
+    color: #ff4d4f;
+}
+    
 .mic-button:active {
     transform: scale(.95);
 }
@@ -1202,14 +1206,23 @@ button {
             aria-label="Message MiniMeera AI"
         ></textarea>
 
-        <button
-            class="mic-button"
-            type="button"
-            id="micButton"
-            aria-label="Voice typing"
-            title="Speak to type"
-        >
-            🎙
+                >
+            <svg
+                width="21"
+                height="21"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+            >
+                <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+                <path d="M5 10v2a7 7 0 0 0 14 0v-2"></path>
+                <path d="M12 19v3"></path>
+                <path d="M8 22h8"></path>
+            </svg>
         </button>
 
         <button
@@ -1362,7 +1375,7 @@ if (SpeechRecognition) {
 
     recognition.onstart = function () {
         isListening = true;
-        micButton.textContent = "🔴";
+        micButton.classList.add("listening");
         micStatus.textContent = "கேட்கிறேன்...";
     };
 
@@ -1392,7 +1405,7 @@ if (SpeechRecognition) {
 
     recognition.onend = function () {
         isListening = false;
-        micButton.textContent = "🎙️";
+        micButton.classList.remove("listening");
         micStatus.textContent = "";
     };
 
