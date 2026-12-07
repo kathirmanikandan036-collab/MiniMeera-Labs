@@ -1841,15 +1841,47 @@ chatForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const text = promptBox.value.trim();
+    const attachmentsToSend = [...selectedAttachments];
 
-    if (!text || isSendingInCurrentChat) {
+    if (
+        (!text && attachmentsToSend.length === 0) ||
+        isSendingInCurrentChat
+    ) {
+        return;
+    }
+
+    // CURRENTLY SUPPORTED IMAGE TYPES
+    const allowedImageTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/gif"
+    ];
+
+    const unsupportedFiles = attachmentsToSend.filter(
+        file => !allowedImageTypes.includes(file.type)
+    );
+
+    if (unsupportedFiles.length > 0) {
+        alert("தற்போது JPEG, PNG, WEBP, GIF படங்கள் மட்டுமே அனுப்ப முடியும். Document support அடுத்த கட்டத்தில் சேர்க்கப்படும்.");
+        return;
+    }
+
+    if (attachmentsToSend.length > 4) {
+        alert("அதிகபட்சம் 4 படங்கள் மட்டுமே அனுப்ப முடியும்.");
         return;
     }
 
     const requestGeneration = chatGeneration;
+
     const requestUser = firebaseAuthReady
         ? firebaseAuthUser
         : null;
+
+    const userDisplayText = text ||
+        (attachmentsToSend.length > 0
+            ? "📎 படம் இணைக்கப்பட்டது"
+            : "");
 
     isSendingInCurrentChat = true;
 
@@ -1858,7 +1890,7 @@ chatForm.addEventListener("submit", async function(event) {
 
     welcome.style.display = "none";
 
-    addMessage(text, "user");
+    addMessage(userDisplayText, "user");
 
     promptBox.value = "";
     promptBox.style.height = "auto";
@@ -1867,7 +1899,10 @@ chatForm.addEventListener("submit", async function(event) {
     let requestGuestChatId = null;
 
     if (!requestUser) {
-        requestGuestChatId = saveGuestMessage(text, "user");
+        requestGuestChatId = saveGuestMessage(
+            userDisplayText,
+            "user"
+        );
     }
 
     // FIREBASE CHAT SAVE
@@ -1878,7 +1913,7 @@ chatForm.addEventListener("submit", async function(event) {
             requestFirebaseChatId =
                 await window.MiniMeeraFirebase.saveChat(
                     requestFirebaseChatId,
-                    text,
+                    userDisplayText,
                     "user"
                 );
 
@@ -1901,14 +1936,18 @@ chatForm.addEventListener("submit", async function(event) {
 
     try {
 
+        // CREATE MULTIPART REQUEST
+        const formData = new FormData();
+
+        formData.append("message", text);
+
+        attachmentsToSend.forEach(file => {
+            formData.append("files", file, file.name);
+        });
+
         const response = await fetch(ACTIVE_API_URL, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                message: text
-            })
+            body: formData
         });
 
         const data = await response.json();
@@ -1922,6 +1961,11 @@ chatForm.addEventListener("submit", async function(event) {
                 data.error || "AI request failed"
             );
         }
+
+        // REMOVE ONLY SUCCESSFULLY SENT ATTACHMENTS
+        selectedAttachments = selectedAttachments.filter(
+            file => !attachmentsToSend.includes(file)
+        );
 
         // SAVE GUEST RESPONSE TO ITS ORIGINAL CHAT
         if (!requestUser && requestGuestChatId) {
@@ -1940,6 +1984,7 @@ chatForm.addEventListener("submit", async function(event) {
                     data.reply,
                     "assistant"
                 );
+
             } catch (error) {
                 console.error(
                     "Firebase AI response save error:",
@@ -1950,24 +1995,26 @@ chatForm.addEventListener("submit", async function(event) {
 
         // UPDATE SCREEN ONLY IF THIS IS STILL THE SAME CHAT
         if (requestGeneration === chatGeneration) {
-    loadingMessage.textContent = data.reply;
 
-    // Remove the previous answer notice
-    if (activeAnswerNotice) {
-        activeAnswerNotice.remove();
-    }
+            loadingMessage.textContent = data.reply;
 
-    // Create one notice below the latest AI answer
-    activeAnswerNotice = document.createElement("div");
-    activeAnswerNotice.textContent =
-        " MiniMeera AI தவறுகள் செய்யலாம். முக்கியமான தகவலைச் சரிபாருங்கள்.";
+            // Remove the previous answer notice
+            if (activeAnswerNotice) {
+                activeAnswerNotice.remove();
+            }
 
-    activeAnswerNotice.style.fontSize = "11px";
-    activeAnswerNotice.style.color = "#8b9bb5";
-    activeAnswerNotice.style.margin = "5px 0 12px 12px";
+            // Create one notice below the latest AI answer
+            activeAnswerNotice = document.createElement("div");
 
-    loadingMessage.after(activeAnswerNotice);
-}
+            activeAnswerNotice.textContent =
+                " MiniMeera AI தவறுகள் செய்யலாம். முக்கியமான தகவலைச் சரிபாருங்கள்.";
+
+            activeAnswerNotice.style.fontSize = "11px";
+            activeAnswerNotice.style.color = "#8b9bb5";
+            activeAnswerNotice.style.margin = "5px 0 12px 12px";
+
+            loadingMessage.after(activeAnswerNotice);
+        }
 
     } catch (error) {
 
@@ -1993,8 +2040,7 @@ chatForm.addEventListener("submit", async function(event) {
 
     }
 
-});
-    
+});    
 /* ADD MESSAGE */
 
 function addMessage(text, role) {
@@ -2061,6 +2107,8 @@ function newChat() {
     // Reset input
     promptBox.value = "";
     promptBox.style.height = "auto";
+    selectedAttachments = [];
+    attachMenu.hidden = true;
 
     // Reset page title
     document.getElementById("pageTitle").textContent = "MiniMeera AI";
