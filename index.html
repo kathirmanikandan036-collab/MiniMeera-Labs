@@ -530,13 +530,15 @@ button {
     align-items: center;
     justify-content: center;
     gap: 5px;
-    min-height: 34px;
-    padding: 6px 10px;
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
     color: #a9bad4;
     background: #0b1428;
     border: 1px solid #1b3152;
     border-radius: 8px;
-    font-size: 12px;
+    font-size: 16px;
     cursor: pointer;
     transition: .2s ease;
 }
@@ -2461,19 +2463,20 @@ function createAssistantActionBar(responseText) {
         return button;
     }
 
-    const copyButton = createButton("📋 Copy", "Copy response");
+    const copyButton = createButton("📋", "Copy response");
     const likeButton = createButton("👍", "Like response");
     const dislikeButton = createButton("👎", "Dislike response");
     const soundButton = createButton("🔊", "Read response aloud");
-    const shareButton = createButton("↗ Share", "Share response");
-    const moreButton = createButton("⋯ More", "More actions");
+    const shareButton = createButton("↗", "Share response");
+    const moreButton = createButton("⋯", "More actions");
+    
 
     const menu = document.createElement("div");
     menu.className = "ai-action-menu";
     menu.hidden = true;
 
     const menuCopyButton = createButton("Copy response", "Copy full response");
-    const stopSoundButton = createButton("Stop reading", "Stop audio");
+    const stopSoundButton = createButton("⏹", "Stop audio");
 
     menu.append(menuCopyButton, stopSoundButton);
 
@@ -2597,7 +2600,7 @@ function renderAssistantResponse(container, responseText) {
         copyButton.addEventListener("click", async function () {
             try {
                 await navigator.clipboard.writeText(code);
-                copyButton.textContent = "Copied!";
+                copybutton.textContent = "✓";
                 setTimeout(() => {
                     copyButton.textContent = "Copy";
                 }, 1500);
