@@ -404,6 +404,17 @@ button {
     border: 1px solid #1a2b48;
 }
 
+.message-attachment-image {
+    display: block;
+    width: auto;
+    max-width: 220px;
+    max-height: 220px;
+    margin-top: 8px;
+    border-radius: 10px;
+    border: 1px solid #245080;
+    object-fit: contain;
+}
+
 /* COMPOSER */
 
 .composer-area {
@@ -2040,7 +2051,10 @@ if (totalAttachmentSize > MAX_TOTAL_ATTACHMENT_SIZE) {
 
     welcome.style.display = "none";
 
-    addMessage(userDisplayText, "user");
+    addUserMessageWithAttachments(
+    userDisplayText,
+    attachmentsToSend
+);
 
     promptBox.value = "";
     promptBox.style.height = "auto";
@@ -2204,6 +2218,38 @@ function addMessage(text, role) {
 
     messages.appendChild(message);
 
+    chatArea.scrollTop = chatArea.scrollHeight;
+
+    return message;
+}
+
+/* ADD USER MESSAGE WITH IMAGE THUMBNAILS */
+
+function addUserMessageWithAttachments(text, attachments) {
+
+    const message = document.createElement("div");
+    message.className = "message user";
+
+    if (text && text !== "📎 படம் இணைக்கப்பட்டது") {
+        const textNode = document.createElement("div");
+        textNode.textContent = text;
+        message.appendChild(textNode);
+    }
+
+    attachments.forEach(file => {
+
+        if (!file.type.startsWith("image/")) return;
+
+        const image = document.createElement("img");
+
+        image.className = "message-attachment-image";
+        image.src = URL.createObjectURL(file);
+        image.alt = "Sent image";
+
+        message.appendChild(image);
+    });
+
+    messages.appendChild(message);
     chatArea.scrollTop = chatArea.scrollHeight;
 
     return message;
