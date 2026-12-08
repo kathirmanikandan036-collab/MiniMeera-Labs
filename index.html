@@ -2051,13 +2051,20 @@ if (totalAttachmentSize > MAX_TOTAL_ATTACHMENT_SIZE) {
 
     welcome.style.display = "none";
 
-    addUserMessageWithAttachments(
+ addUserMessageWithAttachments(
     userDisplayText,
     attachmentsToSend
 );
 
-    promptBox.value = "";
-    promptBox.style.height = "auto";
+// CLEAR SENT IMAGES FROM COMPOSER IMMEDIATELY
+selectedAttachments = selectedAttachments.filter(
+    file => !attachmentsToSend.includes(file)
+);
+
+updateAttachmentPreview();
+
+promptBox.value = "";
+promptBox.style.height = "auto";
 
     // GUEST CHAT SAVE
     let requestGuestChatId = null;
