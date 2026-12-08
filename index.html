@@ -399,6 +399,41 @@ button {
     border: 1px solid #1b559c;
 }
 
+/* USER IMAGE MESSAGE LAYOUT */
+
+.message.user-attachment-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    max-width: 100%;
+    margin: 12px 0 12px auto;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+
+.message.user-attachment-group .user-image-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    width: 100%;
+}
+
+.message.user-attachment-group .user-text-bubble {
+    max-width: 88%;
+    padding: 14px 17px;
+    color: var(--text);
+    background: #10366b;
+    border: 1px solid #1b559c;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+    
 .message.ai {
     background: #0b1426;
     border: 1px solid #1a2b48;
@@ -2234,27 +2269,48 @@ function addMessage(text, role) {
 
 function addUserMessageWithAttachments(text, attachments) {
 
-    const message = document.createElement("div");
-    message.className = "message user";
+    const hasImages = attachments.some(
+        file => file.type.startsWith("image/")
+    );
 
-    if (text && text !== "📎 படம் இணைக்கப்பட்டது") {
-        const textNode = document.createElement("div");
-        textNode.textContent = text;
-        message.appendChild(textNode);
+    const message = document.createElement("div");
+
+    message.className = hasImages
+        ? "message user-attachment-group"
+        : "message user";
+
+    if (hasImages) {
+
+        const imageStack = document.createElement("div");
+        imageStack.className = "user-image-stack";
+
+        attachments.forEach(file => {
+
+            if (!file.type.startsWith("image/")) return;
+
+            const image = document.createElement("img");
+
+            image.className = "message-attachment-image";
+            image.src = URL.createObjectURL(file);
+            image.alt = "Sent image";
+
+            imageStack.appendChild(image);
+        });
+
+        message.appendChild(imageStack);
     }
 
-    attachments.forEach(file => {
+    if (text && text !== "📎 படம் இணைக்கப்பட்டது") {
 
-        if (!file.type.startsWith("image/")) return;
+        const textNode = document.createElement("div");
+        textNode.textContent = text;
 
-        const image = document.createElement("img");
+        if (hasImages) {
+            textNode.className = "user-text-bubble";
+        }
 
-        image.className = "message-attachment-image";
-        image.src = URL.createObjectURL(file);
-        image.alt = "Sent image";
-
-        message.appendChild(image);
-    });
+        message.appendChild(textNode);
+    }
 
     messages.appendChild(message);
     chatArea.scrollTop = chatArea.scrollHeight;
