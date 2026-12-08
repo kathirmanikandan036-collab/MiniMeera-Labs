@@ -2342,6 +2342,16 @@ function addMessage(text, role) {
 
 /* RENDER AI RESPONSE WITH SAFE CODE BLOCKS */
 
+/* CLEAN UNWANTED MARKDOWN SYMBOLS */
+
+function cleanAssistantText(text) {
+    return String(text ?? "")
+        // Remove heading markers: #, ##, ###
+        .replace(/^\s{0,3}#{1,6}[ \t]*/gm, "")
+        // Remove bold and italic star markers
+        .replace(/\*/g, "");
+}
+
 function renderAssistantResponse(container, responseText) {
     const text = String(responseText ?? "");
     const codeBlockPattern = /```([^\n`]*)\n([\s\S]*?)```/g;
@@ -2357,7 +2367,7 @@ function renderAssistantResponse(container, responseText) {
         if (normalText) {
             const textElement = document.createElement("div");
             textElement.className = "ai-response-text";
-            textElement.textContent = normalText;
+            textElement.textContent = cleanAssistantText(normalText);
             container.appendChild(textElement);
         }
 
@@ -2430,7 +2440,7 @@ function renderAssistantResponse(container, responseText) {
     if (remainingText) {
         const textElement = document.createElement("div");
         textElement.className = "ai-response-text";
-        textElement.textContent = remainingText;
+        textElement.textContent = cleanAssistantText(remainingText);
         container.appendChild(textElement);
     }
 }
