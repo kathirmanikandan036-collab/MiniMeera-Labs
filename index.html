@@ -439,6 +439,70 @@ button {
     border: 1px solid #1a2b48;
 }
 
+/* AI RESPONSE CODE BLOCK */
+
+.ai-response-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.ai-code-block {
+    width: 100%;
+    max-width: 100%;
+    margin: 14px 0;
+    overflow: hidden;
+    background: #050b16;
+    border: 1px solid #24446c;
+    border-radius: 10px;
+}
+
+.ai-code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 12px;
+    background: #101d32;
+    border-bottom: 1px solid #24446c;
+}
+
+.ai-code-language {
+    color: #8dd7ff;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ai-code-copy {
+    padding: 5px 11px;
+    color: #dcecff;
+    background: #172b49;
+    border: 1px solid #31577f;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.ai-code-copy:hover {
+    color: #ffffff;
+    background: #087cff;
+    border-color: #16c8ff;
+}
+
+.ai-code-block pre {
+    margin: 0;
+    padding: 15px;
+    overflow-x: auto;
+    color: #e6f1ff;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    white-space: pre;
+}
+
+.ai-code-block code {
+    font-family: inherit;
+}
+    
 .message-attachment-image {
     display: block;
     width: auto;
@@ -2203,7 +2267,8 @@ promptBox.style.height = "auto";
         // UPDATE SCREEN ONLY IF THIS IS STILL THE SAME CHAT
         if (requestGeneration === chatGeneration) {
 
-            loadingMessage.textContent = data.reply;
+            loadingMessage.replaceChildren();
+            renderAssistantResponse(loadingMessage, data.reply);
 
             // Remove the previous answer notice
             if (activeAnswerNotice) {
@@ -2265,6 +2330,101 @@ function addMessage(text, role) {
     return message;
 }
 
+/* RENDER AI RESPONSE WITH SAFE CODE BLOCKS */
+
+function renderAssistantResponse(container, responseText) {
+    const text = String(responseText ?? "");
+    const codeBlockPattern = /```([^\n`]*)\n([\s\S]*?)```/g;
+
+    let lastIndex = 0;
+    let match;
+
+    while ((match = codeBlockPattern.exec(text)) !== null) {
+
+        // Add normal text before the code block
+        const normalText = text.slice(lastIndex, match.index);
+
+        if (normalText) {
+            const textElement = document.createElement("div");
+            textElement.className = "ai-response-text";
+            textElement.textContent = normalText;
+            container.appendChild(textElement);
+        }
+
+        const language = match[1].trim() || "Code";
+        const code = match[2].replace(/\n$/, "");
+
+        // Create code block wrapper
+        const codeBlock = document.createElement("div");
+        codeBlock.className = "ai-code-block";
+
+        // Create header
+        const header = document.createElement("div");
+        header.className = "ai-code-header";
+
+        const languageLabel = document.createElement("span");
+        languageLabel.className = "ai-code-language";
+        languageLabel.textContent = language;
+
+        // Create the only button: Copy
+        const copyButton = document.createElement("button");
+        copyButton.type = "button";
+        copyButton.className = "ai-code-copy";
+        copyButton.textContent = "Copy";
+
+        copyButton.addEventListener("click", async function () {
+            try {
+                await navigator.clipboard.writeText(code);
+                copyButton.textContent = "Copied!";
+                setTimeout(() => {
+                    copyButton.textContent = "Copy";
+                }, 1500);
+            } catch (error) {
+                const tempTextArea = document.createElement("textarea");
+                tempTextArea.value = code;
+                tempTextArea.style.position = "fixed";
+                tempTextArea.style.opacity = "0";
+
+                document.body.appendChild(tempTextArea);
+                tempTextArea.select();
+
+                const copied = document.execCommand("copy");
+                tempTextArea.remove();
+
+                copyButton.textContent = copied ? "Copied!" : "Copy failed";
+
+                setTimeout(() => {
+                    copyButton.textContent = "Copy";
+                }, 1500);
+            }
+        });
+
+        header.append(languageLabel, copyButton);
+
+        // Create code content safely
+        const pre = document.createElement("pre");
+        const codeElement = document.createElement("code");
+        codeElement.textContent = code;
+
+        pre.appendChild(codeElement);
+        codeBlock.append(header, pre);
+
+        container.appendChild(codeBlock);
+
+        lastIndex = codeBlockPattern.lastIndex;
+    }
+
+    // Add remaining normal text
+    const remainingText = text.slice(lastIndex);
+
+    if (remainingText) {
+        const textElement = document.createElement("div");
+        textElement.className = "ai-response-text";
+        textElement.textContent = remainingText;
+        container.appendChild(textElement);
+    }
+}
+    
 /* ADD USER MESSAGE WITH IMAGE THUMBNAILS */
 
 function addUserMessageWithAttachments(text, attachments) {
