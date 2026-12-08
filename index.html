@@ -512,7 +512,73 @@ button {
 .ai-code-block code {
     font-family: inherit;
 }
-    
+
+
+/* AI RESPONSE ACTION BAR */
+
+.ai-action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin: 10px 0 18px;
+    padding: 8px 0;
+}
+
+.ai-action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 34px;
+    padding: 6px 10px;
+    color: #a9bad4;
+    background: #0b1428;
+    border: 1px solid #1b3152;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.ai-action-button:hover {
+    color: #ffffff;
+    background: #102545;
+    border-color: #16c8ff;
+}
+
+.ai-action-button.active {
+    color: #16c8ff;
+    background: #102747;
+    border-color: #16c8ff;
+}
+
+.ai-action-menu {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.ai-action-menu[hidden] {
+    display: none;
+}
+
+.ai-action-button:focus-visible {
+    outline: 2px solid #16c8ff;
+    outline-offset: 2px;
+}
+
+@media (max-width: 500px) {
+    .ai-action-bar {
+        gap: 5px;
+    }
+
+    .ai-action-button {
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+}
+   
 .message-attachment-image {
     display: block;
     width: auto;
@@ -2352,6 +2418,142 @@ function cleanAssistantText(text) {
         .replace(/\*/g, "");
 }
 
+
+/* AI RESPONSE ACTION BUTTONS */
+
+async function copyAssistantResponse(text, button) {
+    try {
+        await navigator.clipboard.writeText(text);
+    } catch (error) {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
+        document.body.appendChild(temp);
+        temp.select();
+
+        const copied = document.execCommand("copy");
+        temp.remove();
+
+        if (!copied) {
+            alert("பதிலை Copy செய்ய முடியவில்லை.");
+            return;
+        }
+    }
+
+    const oldText = button.textContent;
+    button.textContent = "Copied!";
+    setTimeout(() => {
+        button.textContent = oldText;
+    }, 1500);
+}
+
+function createAssistantActionBar(responseText) {
+    const bar = document.createElement("div");
+    bar.className = "ai-action-bar";
+
+    function createButton(label, title) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "ai-action-button";
+        button.textContent = label;
+        button.title = title;
+        return button;
+    }
+
+    const copyButton = createButton("📋 Copy", "Copy response");
+    const likeButton = createButton("👍", "Like response");
+    const dislikeButton = createButton("👎", "Dislike response");
+    const soundButton = createButton("🔊", "Read response aloud");
+    const shareButton = createButton("↗ Share", "Share response");
+    const moreButton = createButton("⋯ More", "More actions");
+
+    const menu = document.createElement("div");
+    menu.className = "ai-action-menu";
+    menu.hidden = true;
+
+    const menuCopyButton = createButton("Copy response", "Copy full response");
+    const stopSoundButton = createButton("Stop reading", "Stop audio");
+
+    menu.append(menuCopyButton, stopSoundButton);
+
+    copyButton.addEventListener("click", () => {
+        copyAssistantResponse(responseText, copyButton);
+    });
+
+    menuCopyButton.addEventListener("click", () => {
+        copyAssistantResponse(responseText, menuCopyButton);
+    });
+
+    likeButton.addEventListener("click", () => {
+        const active = likeButton.classList.toggle("active");
+        dislikeButton.classList.remove("active");
+        likeButton.setAttribute("aria-pressed", String(active));
+        dislikeButton.setAttribute("aria-pressed", "false");
+    });
+
+    dislikeButton.addEventListener("click", () => {
+        const active = dislikeButton.classList.toggle("active");
+        likeButton.classList.remove("active");
+        dislikeButton.setAttribute("aria-pressed", String(active));
+        likeButton.setAttribute("aria-pressed", "false");
+    });
+
+    soundButton.addEventListener("click", () => {
+        if (!("speechSynthesis" in window)) {
+            alert("இந்த உலாவியில் குரல் வாசிப்பு ஆதரிக்கப்படவில்லை.");
+            return;
+        }
+
+        window.speechSynthesis.cancel();
+
+        const speech = new SpeechSynthesisUtterance(responseText);
+        speech.lang = "ta-IN";
+
+        window.speechSynthesis.speak(speech);
+    });
+
+    stopSoundButton.addEventListener("click", () => {
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+        }
+    });
+
+    shareButton.addEventListener("click", async () => {
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: "MiniMeera AI Response",
+                    text: responseText
+                });
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    console.error("Share error:", error);
+                }
+            }
+        } else {
+            copyAssistantResponse(responseText, shareButton);
+        }
+    });
+
+    moreButton.addEventListener("click", () => {
+        menu.hidden = !menu.hidden;
+    });
+
+    bar.append(
+        copyButton,
+        likeButton,
+        dislikeButton,
+        soundButton,
+        shareButton,
+        moreButton,
+        menu
+    );
+
+    return bar;
+}
+
+    
 function renderAssistantResponse(container, responseText) {
     const text = String(responseText ?? "");
     const codeBlockPattern = /```([^\n`]*)\n([\s\S]*?)```/g;
@@ -2442,8 +2644,12 @@ function renderAssistantResponse(container, responseText) {
         textElement.className = "ai-response-text";
         textElement.textContent = cleanAssistantText(remainingText);
         container.appendChild(textElement);
-    }
-}
+    } 
+    // ADD ACTION BUTTONS AFTER THE COMPLETE AI RESPONSE
+    const actionBar = createAssistantActionBar(text);
+    container.appendChild(actionBar);
+} 
+
     
 /* ADD USER MESSAGE WITH IMAGE THUMBNAILS */
 
