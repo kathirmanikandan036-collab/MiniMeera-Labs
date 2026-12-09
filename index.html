@@ -1897,6 +1897,7 @@ const floatingSpeechButton = document.getElementById("floatingSpeechButton");
     
 let activeSpeechUtterance = null;
 let speechGeneration = 0;
+let isAssistantSpeechPaused = false;
     
 /* GUEST CHAT STORAGE */
 const GUEST_STORAGE_KEY = "minimeera_guest_chats_v1";
@@ -2578,6 +2579,7 @@ function updateSpeechButton(isPaused) {
 
 function hideSpeechButton() {
     floatingSpeechButton?.classList.remove("active");
+    isAssistantSpeechPaused = false;
     activeSpeechUtterance = null;
 }
 
@@ -2592,6 +2594,7 @@ function stopAssistantSpeech() {
 }
 
 function speakAssistantResponse(responseText) {
+    isAssistantSpeechPaused = false;
     if (!("speechSynthesis" in window)) {
         console.warn("Speech synthesis is not supported.");
         return;
@@ -2649,19 +2652,18 @@ function speakAssistantResponse(responseText) {
     };
 
     speech.onpause = function () {
-        if (currentGeneration !== speechGeneration) return;
+    if (currentGeneration !== speechGeneration) return;
 
-        updateSpeechButton(true);
+    isAssistantSpeechPaused = true;
+    updateSpeechButton(true);
     };
 
-    speech.onresume = function () {
-        if (currentGeneration !== speechGeneration) return;
+speech.onresume = function () {
+    if (currentGeneration !== speechGeneration) return;
 
-        updateSpeechButton(false);
+    isAssistantSpeechPaused = false;
+    updateSpeechButton(false);
     };
-
-    window.speechSynthesis.speak(speech);
-}
 
 /* FLOATING PAUSE / RESUME BUTTON */
 
@@ -2669,15 +2671,14 @@ floatingSpeechButton.addEventListener("click", function () {
 
     if (!activeSpeechUtterance) return;
 
-    if (window.speechSynthesis.paused) {
+    if (isAssistantSpeechPaused) {
 
         window.speechSynthesis.resume();
-        updateSpeechButton(false);
 
     } else if (window.speechSynthesis.speaking) {
 
         window.speechSynthesis.pause();
-        updateSpeechButton(true);
+
     }
 });
 
