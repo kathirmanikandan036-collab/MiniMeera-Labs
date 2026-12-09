@@ -2992,76 +2992,131 @@ async function renderFirebaseChatHistory() {
 /* OPEN SAVED CONVERSATION */
 
 async function openFirebaseSavedChat(chatId, chatTitle) {
-    const historyList = document.getElementById("chatHistoryList");
+    const historyArea = document.getElementById("chatHistoryArea");
+    const composer = document.querySelector(".composer-area");
     const firebase = window.MiniMeeraFirebase;
 
-    historyList.replaceChildren();
+    if (!firebase || !firebase.auth.currentUser) {
+        alert("Please login to open this conversation.");
+        return;
+    }
 
-    const backButton = document.createElement("button");
-    backButton.type = "button";
-    backButton.textContent = "← Back to Chat History";
-    backButton.addEventListener("click", renderFirebaseChatHistory);
+    // Stop the previous chat response from updating this screen
+    const loadGeneration = ++chatGeneration;
+    isSendingInCurrentChat = false;
 
-    const heading = document.createElement("h3");
-    heading.textContent = chatTitle || "Conversation";
+    const sendButton = chatForm.querySelector(".send-button");
+    if (sendButton) sendButton.disabled = false;
 
-    historyList.append(backButton, heading);
+    // Set the selected Firebase conversation
+    activeFirebaseChatId = chatId;
+    activeGuestChatId = null;
+    activeAnswerNotice = null;
 
-    const loading = document.createElement("p");
-    loading.textContent = "Loading conversation...";
-    historyList.appendChild(loading);
+    // Show the existing AI Chat interface
+    historyArea.style.display = "none";
+    chatArea.style.display = "flex";
+    composer.style.display = "block";
+    welcome.style.display = "none";
+
+    // Clear previous screen messages
+    messages.replaceChildren();
+
+    // Update the page title
+    document.getElementById("pageTitle").textContent =
+        chatTitle || "MiniMeera AI";
+
+    // Reset the existing message composer
+    promptBox.value = "";
+    promptBox.style.height = "auto";
+    selectedAttachments = [];
+    attachMenu.hidden = true;
+    updateAttachmentPreview();
 
     try {
-        const messages = await firebase.getChatHistory(chatId);
+        const savedMessages =
+            await firebase.getChatHistory(chatId);
 
-        loading.remove();
-
-        if (!messages || messages.length === 0) {
-            const empty = document.createElement("p");
-            empty.textContent = "No messages found.";
-            historyList.appendChild(empty);
+        // Ignore an outdated loading request
+        if (
+            loadGeneration !== chatGeneration ||
+            activeFirebaseChatId !== chatId ||
+            chatArea.style.display === "none"
+        ) {
             return;
         }
 
-       let lastAssistantRow = null;
+        if (!savedMessages || savedMessages.length === 0) {
+            addMessage(
+                "இந்த உரையாடலில் செய்திகள் இல்லை.",
+                "ai"
+            );
+            return;
+        }
 
-messages.forEach(message => {
-    const row = document.createElement("div");
-    row.className = "history-message";
+        let lastAssistantMessageElement = null;
 
-    const role = document.createElement("strong");
-    role.textContent =
-        message.role === "assistant" ? "MiniMeera AI" : "You";
+        savedMessages.forEach(savedMessage => {
+            const content = String(savedMessage.content ?? "");
 
-    const content = document.createElement("p");
-    content.textContent = message.content || "";
+            if (savedMessage.role === "assistant") {
 
-    row.append(role, content);
-    historyList.appendChild(row);
+                const aiMessage = document.createElement("div");
+                aiMessage.className = "message ai";
 
-    if (message.role === "assistant") {
-        lastAssistantRow = row;
-    }
-});
+                messages.appendChild(aiMessage);
 
-if (lastAssistantRow) {
-    const notice = document.createElement("div");
+                // Use the existing AI response renderer
+                renderAssistantResponse(aiMessage, content);
 
-    notice.textContent =
-        " MiniMeera AI தவறுகள் செய்யலாம். முக்கியமான தகவலைச் சரிபாருங்கள்.";
+                lastAssistantMessageElement = aiMessage;
 
-    notice.style.fontSize = "11px";
-    notice.style.color = "#8b9bb5";
-    notice.style.margin = "5px 0 12px 12px";
+            } else {
 
-    lastAssistantRow.after(notice);
-}
+                addMessage(content, "user");
+
+            }
+        });
+
+        // Add the existing AI information notice
+        if (lastAssistantMessageElement) {
+
+            const notice = document.createElement("div");
+
+            notice.textContent =
+                " MiniMeera AI தவறுகள் செய்யலாம். முக்கியமான தகவலைச் சரிபாருங்கள்.";
+
+            notice.style.fontSize = "11px";
+            notice.style.color = "#8b9bb5";
+            notice.style.margin = "5px 0 12px 12px";
+
+            lastAssistantMessageElement.after(notice);
+
+            activeAnswerNotice = notice;
+        }
+
+        chatArea.scrollTop = chatArea.scrollHeight;
+        promptBox.focus();
 
     } catch (error) {
+
         console.error("Saved Chat Error:", error);
-        loading.textContent = "Unable to load this conversation.";
+
+        // Do not show an old error inside another selected chat
+        if (
+            loadGeneration !== chatGeneration ||
+            activeFirebaseChatId !== chatId
+        ) {
+            return;
+        }
+
+        addMessage(
+            "இந்த உரையாடலைத் திறக்க முடியவில்லை. மீண்டும் முயற்சி செய்.",
+            "Ai"
+        );
     }
 }
+
 
 /* MOBILE SIDEBAR */
 
