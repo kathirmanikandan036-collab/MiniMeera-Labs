@@ -2421,6 +2421,52 @@ function cleanAssistantText(text) {
 }
 
 
+/* MINIMEERA AUTOMATIC AI VOICE REPLY */
+
+function stopAssistantSpeech() {
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+    }
+}
+
+function speakAssistantResponse(responseText) {
+    if (!("speechSynthesis" in window)) {
+        console.warn("Speech synthesis is not supported.");
+        return;
+    }
+
+    // Do not read code blocks or Markdown formatting aloud
+    const spokenText = cleanAssistantText(
+        String(responseText ?? "")
+            .replace(/```[\s\S]*?```/g, " ")
+            .replace(/`([^`]+)`/g, "$1")
+            .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+            .replace(/https?:\/\/\S+/g, " ")
+    ).replace(/\s+/g, " ").trim();
+
+    if (!spokenText) return;
+
+    stopAssistantSpeech();
+
+    const speech = new SpeechSynthesisUtterance(spokenText);
+    speech.lang = "ta-IN";
+    speech.rate = 1;
+    speech.pitch = 1;
+
+    // Prefer an installed Tamil voice
+    const voices = window.speechSynthesis.getVoices();
+    const tamilVoice = voices.find(voice =>
+        /^ta[-_]/i.test(voice.lang)
+    );
+
+    if (tamilVoice) {
+        speech.voice = tamilVoice;
+    }
+
+    window.speechSynthesis.speak(speech);
+}
+
+
 /* AI RESPONSE ACTION BUTTONS */
 
 async function copyAssistantResponse(text, button) {
