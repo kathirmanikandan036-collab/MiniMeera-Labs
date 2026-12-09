@@ -1837,6 +1837,13 @@ let chatGeneration = 0;
 let isSendingInCurrentChat = false;
 let activeAnswerNotice = null;
 
+// Latest Message Priority System
+let pendingRequestMessages = [];
+let activeRequestController = null;
+let latestRequestId = 0;
+let activeLoadingMessage = null;
+let firebaseMessageSaveQueue = Promise.resolve();
+
 try {
     const savedGuestChats = localStorage.getItem(GUEST_STORAGE_KEY);
     guestChats = savedGuestChats ? JSON.parse(savedGuestChats) : [];
