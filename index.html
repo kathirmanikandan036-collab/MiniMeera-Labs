@@ -1838,6 +1838,7 @@ let isSendingInCurrentChat = false;
 let activeAnswerNotice = null;
 
 // Latest Message Priority System
+let pendingRequestAttachments = [];
 let pendingRequestMessages = [];
 let activeRequestController = null;
 let latestRequestId = 0;
@@ -2166,23 +2167,26 @@ fileInput.addEventListener("change", function () {
 documentInput.addEventListener("change", function () {
     addSelectedAttachments(this);
 });
-/* SEND MESSAGE */
+
+
+/* SEND MESSAGE - LATEST MESSAGE PRIORITY */
 
 chatForm.addEventListener("submit", async function(event) {
-
     event.preventDefault();
 
     const text = promptBox.value.trim();
-    const attachmentsToSend = [...selectedAttachments];
+    const newlySelectedAttachments = [...selectedAttachments];
 
-    if (
-        (!text && attachmentsToSend.length === 0) ||
-        isSendingInCurrentChat
-    ) {
+const attachmentsToSend = [
+    ...pendingRequestAttachments,
+    ...newlySelectedAttachments
+];
+
+    if (!text && attachmentsToSend.length === 0) {
         return;
     }
 
-    // CURRENTLY SUPPORTED IMAGE TYPES
+    // Validate image attachments
     const allowedImageTypes = [
         "image/jpeg",
         "image/png",
@@ -2195,7 +2199,7 @@ chatForm.addEventListener("submit", async function(event) {
     );
 
     if (unsupportedFiles.length > 0) {
-        alert("தற்போது JPEG, PNG, WEBP, GIF படங்கள் மட்டுமே அனுப்ப முடியும். Document support அடுத்த கட்டத்தில் சேர்க்கப்படும்.");
+        alert("தற்போது JPEG, PNG, WEBP, GIF படங்கள் மட்டுமே அனுப்ப முடியும்.");
         return;
     }
 
@@ -2203,21 +2207,21 @@ chatForm.addEventListener("submit", async function(event) {
         alert("அதிகபட்சம் 4 படங்கள் மட்டுமே அனுப்ப முடியும்.");
         return;
     }
-    
-const MAX_TOTAL_ATTACHMENT_SIZE = 5 * 1024 * 1024;
 
-const totalAttachmentSize = attachmentsToSend.reduce(
-    (total, file) => total + file.size,
-    0
-);
+    const MAX_TOTAL_ATTACHMENT_SIZE = 5 * 1024 * 1024;
 
-if (totalAttachmentSize > MAX_TOTAL_ATTACHMENT_SIZE) {
-    alert("இணைக்கப்பட்ட படங்களின் மொத்த அளவு 5 MB-க்கு கீழே இருக்க வேண்டும்.");
-    return;
-}
+    const totalAttachmentSize = attachmentsToSend.reduce(
+        (total, file) => total + file.size,
+        0
+    );
 
+    if (totalAttachmentSize > MAX_TOTAL_ATTACHMENT_SIZE) {
+        alert("இணைக்கப்பட்ட படங்களின் மொத்த அளவு 5 MB-க்கு கீழே இருக்க வேண்டும்.");
+        return;
+    }
 
     const requestGeneration = chatGeneration;
+    const requestId = ++latestRequestId;
 
     const requestUser = firebaseAuthReady
         ? firebaseAuthUser
@@ -2228,86 +2232,121 @@ if (totalAttachmentSize > MAX_TOTAL_ATTACHMENT_SIZE) {
             ? "📎 படம் இணைக்கப்பட்டது"
             : "");
 
+    // Add the latest user message to the pending batch
+    if (text) {
+        pendingRequestMessages.push(text);
+    }
+
+    // Add newly selected attachments to the pending batch
+    if (newlySelectedAttachments.length > 0) {
+        pendingRequestAttachments.push(...newlySelectedAttachments);
+    }
+
+    // Stop the previous AI request
+    if (activeRequestController) {
+        activeRequestController.abort();
+        activeRequestController = null;
+    }
+
     isSendingInCurrentChat = true;
 
-    const sendButton = this.querySelector(".send-button");
-    sendButton.disabled = true;
+    const sendButton = chatForm.querySelector(".send-button");
+    sendButton.disabled = false;
 
     welcome.style.display = "none";
 
- addUserMessageWithAttachments(
-    userDisplayText,
-    attachmentsToSend
-);
-
-// CLEAR SENT IMAGES FROM COMPOSER IMMEDIATELY
-selectedAttachments = selectedAttachments.filter(
-    file => !attachmentsToSend.includes(file)
-);
-
-updateAttachmentPreview();
-
-promptBox.value = "";
-promptBox.style.height = "auto";
-
-    // GUEST CHAT SAVE
-    let requestGuestChatId = null;
-
-    if (!requestUser) {
-        requestGuestChatId = saveGuestMessage(
-            userDisplayText,
-            "user"
-        );
-    }
-
-    // FIREBASE CHAT SAVE
-    let requestFirebaseChatId = activeFirebaseChatId;
-
-    if (requestUser) {
-        try {
-            requestFirebaseChatId =
-                await window.MiniMeeraFirebase.saveChat(
-                    requestFirebaseChatId,
-                    userDisplayText,
-                    "user"
-                );
-
-            if (requestGeneration === chatGeneration) {
-                activeFirebaseChatId = requestFirebaseChatId;
-            }
-
-        } catch (error) {
-            console.error(
-                "Firebase user message save error:",
-                error
-            );
-        }
-    }
-
-    const loadingMessage = addMessage(
-        "MiniMeera AI பதில் தயாரிக்கிறது...",
-        "ai"
+    addUserMessageWithAttachments(
+        userDisplayText,
+        attachmentsToSend
     );
 
-     // Stop an outdated request from modifying the newly selected chat
-    if (requestGeneration !== chatGeneration) {
-     return;
-    }
-    
+    selectedAttachments = selectedAttachments.filter(
+        file => !attachmentsToSend.includes(file)
+    );
+
+    updateAttachmentPreview();
+
+    promptBox.value = "";
+    promptBox.style.height = "auto";
+
+    // Save each user message separately
+    let requestGuestChatId = null;
+    let requestFirebaseChatId = activeFirebaseChatId;
+
     try {
+        if (!requestUser) {
+            requestGuestChatId = saveGuestMessage(
+                userDisplayText,
+                "user"
+            );
+        } else {
+            const saveUserTask = firebaseMessageSaveQueue.then(
+                async () => {
+                    if (requestGeneration !== chatGeneration) {
+                        return;
+                    }
 
-        // CREATE MULTIPART REQUEST
+                    requestFirebaseChatId =
+                        await window.MiniMeeraFirebase.saveChat(
+                            activeFirebaseChatId,
+                            userDisplayText,
+                            "user"
+                        );
+
+                    if (requestGeneration === chatGeneration) {
+                        activeFirebaseChatId = requestFirebaseChatId;
+                    }
+                }
+            );
+
+            firebaseMessageSaveQueue = saveUserTask.catch(error => {
+                console.error("Firebase save queue error:", error);
+            });
+
+            await saveUserTask;
+        }
+
+        // Ignore outdated requests
+        if (
+            requestGeneration !== chatGeneration ||
+            requestId !== latestRequestId
+        ) {
+            return;
+        }
+
+        // Create or update one loading message
+        if (!activeLoadingMessage || !activeLoadingMessage.isConnected) {
+            activeLoadingMessage = addMessage(
+                "MiniMeera AI பதில் தயாரிக்கிறது...",
+                "ai"
+            );
+        } else {
+            activeLoadingMessage.textContent =
+                "MiniMeera AI புதிய செய்திகளையும் சேர்த்து பதில் தயாரிக்கிறது...";
+        }
+
+        if (activeAnswerNotice) {
+            activeAnswerNotice.remove();
+            activeAnswerNotice = null;
+        }
+
+        // Combine all pending text messages
+        const combinedMessage = pendingRequestMessages.join("\n\n");
+
+        const controller = new AbortController();
+        activeRequestController = controller;
+
         const formData = new FormData();
+        formData.append("message", combinedMessage);
 
-        formData.append("message", text);
-
-        attachmentsToSend.forEach(file => {
+        pendingRequestAttachments.forEach(file => {
             formData.append("files", file, file.name);
         });
 
         const response = await fetch(ACTIVE_API_URL, {
             method: "POST",
-            body: formData
+            body: formData,
+            signal: controller.signal
         });
 
         const data = await response.json();
@@ -2317,18 +2356,18 @@ promptBox.style.height = "auto";
             !data.success ||
             !data.reply
         ) {
-            throw new Error(
-                data.error || "AI request failed"
-            );
+            throw new Error(data.error || "AI request failed");
         }
 
-        // REMOVE ONLY SUCCESSFULLY SENT ATTACHMENTS
-        selectedAttachments = selectedAttachments.filter(
-            file => !attachmentsToSend.includes(file)
-        );
-        updateAttachmentPreview();
+        // Ignore an outdated AI response
+        if (
+            requestGeneration !== chatGeneration ||
+            requestId !== latestRequestId
+        ) {
+            return;
+        }
 
-        // SAVE GUEST RESPONSE TO ITS ORIGINAL CHAT
+        // Save only the latest AI response
         if (!requestUser && requestGuestChatId) {
             saveGuestMessage(
                 data.reply,
@@ -2337,74 +2376,86 @@ promptBox.style.height = "auto";
             );
         }
 
-        // SAVE FIREBASE RESPONSE TO ITS ORIGINAL CHAT
         if (requestUser && requestFirebaseChatId) {
-            try {
-                await window.MiniMeeraFirebase.saveChat(
-                    requestFirebaseChatId,
-                    data.reply,
-                    "assistant"
-                );
-
-            } catch (error) {
-                console.error(
-                    "Firebase AI response save error:",
-                    error
-                );
-            }
+            await window.MiniMeeraFirebase.saveChat(
+                requestFirebaseChatId,
+                data.reply,
+                "assistant"
+            );
         }
 
-        // UPDATE SCREEN ONLY IF THIS IS STILL THE SAME CHAT
-        if (requestGeneration === chatGeneration) {
+        // Check again after Firebase save
+        if (
+            requestGeneration !== chatGeneration ||
+            requestId !== latestRequestId
+        ) {
+            return;
+        }
 
-            loadingMessage.replaceChildren();
-            renderAssistantResponse(loadingMessage, data.reply);
-        // Start automatic voice after the complete response is rendered
-            speakAssistantResponse(data.reply);
+        // Display only the latest combined response
+        activeLoadingMessage.replaceChildren();
 
-       // Remove the previous answer notice
-            if (activeAnswerNotice) {
-                activeAnswerNotice.remove();
-            }
+        renderAssistantResponse(
+            activeLoadingMessage,
+            data.reply
+        );
 
-        // Create one notice below the latest AI answer
-            activeAnswerNotice = document.createElement("div");
+        speakAssistantResponse(data.reply);
 
-            activeAnswerNotice.textContent =
-                " MiniMeera AI தவறுகள் செய்யலாம். முக்கியமான தகவலைச் சரிபாருங்கள்.";
+        // Clear completed pending messages
+        pendingRequestMessages = [];
+        pendingRequestAttachments = [];
 
-            activeAnswerNotice.style.fontSize = "11px";
-            activeAnswerNotice.style.color = "#8b9bb5";
-            activeAnswerNotice.style.margin = "5px 0 12px 12px";
+        activeLoadingMessage = null;
 
-            loadingMessage.after(activeAnswerNotice);
+        activeAnswerNotice = document.createElement("div");
+
+        activeAnswerNotice.textContent =
+            "MiniMeera AI தவறுகள் செய்யலாம். முக்கியமான தகவலைச் சரிபாருங்கள்.";
+
+        activeAnswerNotice.style.fontSize = "11px";
+        activeAnswerNotice.style.color = "#8b9bb5";
+        activeAnswerNotice.style.margin = "5px 0 12px 12px";
+
+        const latestAiMessage = messages.lastElementChild;
+        if (latestAiMessage) {
+            latestAiMessage.after(activeAnswerNotice);
         }
 
     } catch (error) {
 
-        if (requestGeneration === chatGeneration) {
-            loadingMessage.textContent =
-                "MiniMeera AI சேவையை இப்போது அணுக முடியவில்லை. மீண்டும் முயற்சி செய்.";
+        // Ignore aborted or outdated requests
+        if (
+            error.name === "AbortError" ||
+            requestGeneration !== chatGeneration ||
+            requestId !== latestRequestId
+        ) {
+            return;
         }
 
-        console.error(
-            "MiniMeera AI API error:",
-            error
-        );
+        if (activeLoadingMessage) {
+            activeLoadingMessage.textContent =
+                "MiniMeera AI சேவையை இப்போது அணுக முடியவில்லை. மீண்டும் முயற்சி செய்.";
+            activeLoadingMessage = null;
+        }
+
+        console.error("MiniMeera AI API error:", error);
 
     } finally {
 
-        // DO NOT CHANGE THE NEW CHAT'S BUTTON STATE
-        // FROM AN OLD REQUEST
-        if (requestGeneration === chatGeneration) {
+        if (
+            requestGeneration === chatGeneration &&
+            requestId === latestRequestId
+        ) {
             isSendingInCurrentChat = false;
             sendButton.disabled = false;
+            activeRequestController = null;
             chatArea.scrollTop = chatArea.scrollHeight;
         }
-
     }
+});
 
-});    
+    
 /* ADD MESSAGE */
 
 function addMessage(text, role) {
@@ -2787,6 +2838,16 @@ function newChat() {
 
     // Start a new chat generation
     chatGeneration++;
+    latestRequestId++;
+
+if (activeRequestController) {
+    activeRequestController.abort();
+    activeRequestController = null;
+}
+
+pendingRequestMessages = [];
+pendingRequestAttachments = [];
+activeLoadingMessage = null;
 
     // Reset current chat request state
     isSendingInCurrentChat = false;
@@ -3064,6 +3125,16 @@ async function openFirebaseSavedChat(chatId, chatTitle) {
     // Stop the previous chat response from updating this screen
     const loadGeneration = ++chatGeneration;
     isSendingInCurrentChat = false;
+    latestRequestId++;
+
+if (activeRequestController) {
+    activeRequestController.abort();
+    activeRequestController = null;
+}
+
+pendingRequestMessages = [];
+pendingRequestAttachments = [];
+activeLoadingMessage = null;
 
     const sendButton = chatForm.querySelector(".send-button");
     if (sendButton) sendButton.disabled = false;
