@@ -3187,13 +3187,12 @@ activePendingUserMessage = null;
 
 }
 
-/* NAVIGATION */
-
-
 /* PROFILE PAGE */
 
-function openProfile() {
-    const user = window.MiniMeeraFirebase?.auth?.currentUser || null;
+    
+async function openProfile() {
+    const firebase = window.MiniMeeraFirebase;
+    const user = firebase?.auth?.currentUser || null;
 
     const chatArea = document.getElementById("chatArea");
     const historyArea = document.getElementById("chatHistoryArea");
@@ -3212,6 +3211,79 @@ function openProfile() {
     document.querySelectorAll(".nav-item").forEach(item => {
         item.classList.remove("active");
     });
+
+    closeSidebarOnMobile();
+
+    const providerNames = {
+        "google.com": "Google",
+        "facebook.com": "Facebook",
+        "password": "Email / Password",
+        "guest": "Guest"
+    };
+
+    // Initial values from Firebase Authentication
+    let name = user?.displayName ||
+        user?.email?.split("@")[0] ||
+        "MiniMeera User";
+
+    let email = user?.email || "Email not available";
+    let providerId = user?.providerData?.[0]?.providerId || "guest";
+
+    // Show initial profile immediately
+    document.getElementById("profileName").textContent = name;
+    document.getElementById("profileEmail").textContent = email;
+    document.getElementById("profileUid").textContent =
+        user?.uid || "Guest account";
+
+    document.getElementById("profileProvider").textContent =
+        providerNames[providerId] || providerId;
+
+    document.getElementById("profileStatus").textContent =
+        user ? "Signed in" : "Guest Mode";
+
+    updateProfileAvatar(
+        document.getElementById("profilePhoto"),
+        user?.photoURL,
+        name
+    );
+
+    updateProfileAvatar(
+        document.getElementById("sidebarProfileAvatar"),
+        user?.photoURL,
+        name
+    );
+
+    // Load saved profile from Firestore
+    if (user && firebase?.getUserProfile) {
+        try {
+            const savedProfile = await firebase.getUserProfile();
+
+            name = savedProfile.display_name || name;
+            email = savedProfile.email || email;
+
+            document.getElementById("profileName").textContent = name;
+            document.getElementById("profileEmail").textContent = email;
+
+            updateProfileAvatar(
+                document.getElementById("profilePhoto"),
+                savedProfile.photo_url || user.photoURL,
+                name
+            );
+
+            updateProfileAvatar(
+                document.getElementById("sidebarProfileAvatar"),
+                savedProfile.photo_url || user.photoURL,
+                name
+            );
+
+        } catch (error) {
+            console.error("Profile loading error:", error);
+            document.getElementById("profileStatus").textContent =
+                "Profile load failed";
+        }
+    }
+}
+
 
     closeSidebarOnMobile();
 
@@ -3666,30 +3738,21 @@ function requireUser() {
   return auth.currentUser;
 }
 
-
-// USER PROFILE
-async function saveUserProfile(user) {
-    if (!user) return;
+    
+// LOAD USER PROFILE
+async function getUserProfile() {
+    const user = requireUser();
 
     const profileRef = doc(db, "users", user.uid);
     const snapshot = await getDoc(profileRef);
 
-    const tokenResult = await user.getIdTokenResult();
-    const signInProvider =
-        tokenResult.claims.firebase?.sign_in_provider || "password";
+    if (!snapshot.exists()) {
+        return {};
+    }
 
-    const profile = {
-        display_name:
-            user.displayName ||
-            user.email?.split("@")[0] ||
-            "MiniMeera User",
+    return snapshot.data().profile || {};
+}
 
-        preferred_language: "ta",
-
-        auth_provider: signInProvider,
-
-        photo_url: user.photoURL || null
-    };
 
     // Add email only when it exists
     if (user.email) {
@@ -3910,6 +3973,7 @@ window.MiniMeeraFirebase = {
   saveMemory,
   getMemories,
   deleteMemory,
+  getUserProfile,
   onAuthStateChanged: watchAuthState
 };
 
