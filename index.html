@@ -242,6 +242,43 @@ button {
         var(--bg);
 }
 
+/* FLOATING AI SPEECH PAUSE / RESUME BUTTON */
+
+.floating-speech-button {
+    display: none;
+    position: fixed;
+    top: 120px;
+    right: 24px;
+    z-index: 100;
+
+    width: 54px;
+    height: 54px;
+    place-items: center;
+
+    color: #102747;
+    background: #A8D8FA;
+    border: 0;
+    border-radius: 50%;
+
+    font-size: 25px;
+    font-weight: 700;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, .25);
+    cursor: pointer;
+}
+
+.floating-speech-button.active {
+    display: grid;
+}
+
+@media (max-width: 700px) {
+    .floating-speech-button {
+        top: 90px;
+        right: 16px;
+        width: 50px;
+        height: 50px;
+    }
+}
+    
 .topbar {
     display: flex;
     flex-shrink: 0;
@@ -1461,6 +1498,16 @@ button {
 
     <main class="main">
 
+     <button
+    type="button"
+    id="floatingSpeechButton"
+    class="floating-speech-button"
+    aria-label="Pause AI voice"
+    title="Pause voice"
+>
+    Ⅱ
+</button>
+        
         <header class="topbar">
 
             <div class="topbar-left">
@@ -1825,7 +1872,11 @@ let selectedAttachments = [];
 const micButton = document.getElementById("micButton");
 const voiceStopButton = document.getElementById("voiceStopButton");
 const micStatus = document.getElementById("micStatus");
-
+const floatingSpeechButton = document.getElementById("floatingSpeechButton");
+    
+let activeSpeechUtterance = null;
+let speechGeneration = 0;
+    
 /* GUEST CHAT STORAGE */
 const GUEST_STORAGE_KEY = "minimeera_guest_chats_v1";
 let activeGuestChatId = null;
@@ -2488,12 +2539,35 @@ function cleanAssistantText(text) {
 }
 
 
-/* MINIMEERA AUTOMATIC AI VOICE REPLY */
+/* MINIMEERA AI VOICE PLAYBACK CONTROL */
+
+function updateSpeechButton(isPaused) {
+    if (!floatingSpeechButton) return;
+
+    floatingSpeechButton.textContent = isPaused ? "▶" : "Ⅱ";
+
+    floatingSpeechButton.setAttribute(
+        "aria-label",
+        isPaused ? "Resume AI voice" : "Pause AI voice"
+    );
+
+    floatingSpeechButton.title =
+        isPaused ? "Resume voice" : "Pause voice";
+}
+
+function hideSpeechButton() {
+    floatingSpeechButton?.classList.remove("active");
+    activeSpeechUtterance = null;
+}
 
 function stopAssistantSpeech() {
+    speechGeneration++;
+
     if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
     }
+
+    hideSpeechButton();
 }
 
 function speakAssistantResponse(responseText) {
@@ -2502,7 +2576,6 @@ function speakAssistantResponse(responseText) {
         return;
     }
 
-    // Do not read code blocks or Markdown formatting aloud
     const spokenText = cleanAssistantText(
         String(responseText ?? "")
             .replace(/```[\s\S]*?```/g, " ")
@@ -2515,13 +2588,17 @@ function speakAssistantResponse(responseText) {
 
     stopAssistantSpeech();
 
+    const currentGeneration = speechGeneration;
     const speech = new SpeechSynthesisUtterance(spokenText);
+
+    activeSpeechUtterance = speech;
+
     speech.lang = "ta-IN";
     speech.rate = 1;
     speech.pitch = 1;
 
-    // Prefer an installed Tamil voice
     const voices = window.speechSynthesis.getVoices();
+
     const tamilVoice = voices.find(voice =>
         /^ta[-_]/i.test(voice.lang)
     );
@@ -2530,8 +2607,58 @@ function speakAssistantResponse(responseText) {
         speech.voice = tamilVoice;
     }
 
+    speech.onstart = function () {
+        if (currentGeneration !== speechGeneration) return;
+
+        floatingSpeechButton.classList.add("active");
+        updateSpeechButton(false);
+    };
+
+    speech.onend = function () {
+        if (currentGeneration !== speechGeneration) return;
+
+        hideSpeechButton();
+    };
+
+    speech.onerror = function (event) {
+        if (currentGeneration !== speechGeneration) return;
+
+        console.warn("Speech playback error:", event.error);
+        hideSpeechButton();
+    };
+
+    speech.onpause = function () {
+        if (currentGeneration !== speechGeneration) return;
+
+        updateSpeechButton(true);
+    };
+
+    speech.onresume = function () {
+        if (currentGeneration !== speechGeneration) return;
+
+        updateSpeechButton(false);
+    };
+
     window.speechSynthesis.speak(speech);
 }
+
+/* FLOATING PAUSE / RESUME BUTTON */
+
+floatingSpeechButton.addEventListener("click", function () {
+
+    if (!activeSpeechUtterance) return;
+
+    if (window.speechSynthesis.paused) {
+
+        window.speechSynthesis.resume();
+        updateSpeechButton(false);
+
+    } else if (window.speechSynthesis.speaking) {
+
+        window.speechSynthesis.pause();
+        updateSpeechButton(true);
+    }
+});
 
 
 /* AI RESPONSE ACTION BUTTONS */
@@ -2615,19 +2742,9 @@ function createAssistantActionBar(responseText) {
         likeButton.setAttribute("aria-pressed", "false");
     });
 
-    soundButton.addEventListener("click", () => {
-        if (!("speechSynthesis" in window)) {
-            alert("இந்த உலாவியில் குரல் வாசிப்பு ஆதரிக்கப்படவில்லை.");
-            return;
-        }
-
-        window.speechSynthesis.cancel();
-
-        const speech = new SpeechSynthesisUtterance(responseText);
-        speech.lang = "ta-IN";
-
-        window.speechSynthesis.speak(speech);
-    });
+   soundButton.addEventListener("click", () => {
+    speakAssistantResponse(responseText);
+});
 
     stopSoundButton.addEventListener("click", () => {
         if ("speechSynthesis" in window) {
@@ -2801,7 +2918,7 @@ function addUserMessageWithAttachments(text, attachments) {
 
         message.appendChild(imageStack);
     }
-
+        stopAssistantSpeech();
     if (text && text !== "📎 படம் இணைக்கப்பட்டது") {
 
         const textNode = document.createElement("div");
