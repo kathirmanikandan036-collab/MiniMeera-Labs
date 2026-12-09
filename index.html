@@ -2670,22 +2670,30 @@ speech.onresume = function () {
 
 floatingSpeechButton.addEventListener("click", function () {
 
-    if (!activeSpeechUtterance) return;
+    const synth = window.speechSynthesis;
 
-    if (isAssistantSpeechPaused) {
+    if (!activeSpeechUtterance || !synth) return;
+
+    // Resume the same paused speech
+    if (synth.paused || isAssistantSpeechPaused) {
+
+        synth.resume();
 
         isAssistantSpeechPaused = false;
-        window.speechSynthesis.resume();
         updateSpeechButton(false);
 
-    } else if (window.speechSynthesis.speaking) {
+        return;
+    }
+
+    // Pause the currently speaking utterance
+    if (synth.speaking) {
+
+        synth.pause();
 
         isAssistantSpeechPaused = true;
-        window.speechSynthesis.pause();
         updateSpeechButton(true);
     }
 });
-
 
 /* AI RESPONSE ACTION BUTTONS */
 
