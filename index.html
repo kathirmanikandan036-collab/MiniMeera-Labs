@@ -2665,6 +2665,9 @@ speech.onresume = function () {
     updateSpeechButton(false);
     };
 
+    window.speechSynthesis.speak(speech);
+}
+
 /* FLOATING PAUSE / RESUME BUTTON */
 
 floatingSpeechButton.addEventListener("click", function () {
