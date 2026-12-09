@@ -1898,6 +1898,9 @@ const floatingSpeechButton = document.getElementById("floatingSpeechButton");
 let activeSpeechUtterance = null;
 let speechGeneration = 0;
 let isAssistantSpeechPaused = false;
+
+let activeSpeechText = "";
+let activeSpeechCharIndex = 0;   
     
 /* GUEST CHAT STORAGE */
 const GUEST_STORAGE_KEY = "minimeera_guest_chats_v1";
@@ -2612,6 +2615,9 @@ function speakAssistantResponse(responseText) {
 
     stopAssistantSpeech();
 
+    activeSpeechText = spokenText;
+    activeSpeechCharIndex = 0;
+
     const currentGeneration = speechGeneration;
     const speech = new SpeechSynthesisUtterance(spokenText);
 
@@ -2631,6 +2637,14 @@ function speakAssistantResponse(responseText) {
         speech.voice = tamilVoice;
     }
 
+     speech.onboundary = function (event) {
+    if (currentGeneration !== speechGeneration) return;
+
+    if (Number.isFinite(event.charIndex)) {
+        activeSpeechCharIndex = event.charIndex;
+    }
+};
+    
     speech.onstart = function () {
         if (currentGeneration !== speechGeneration) return;
 
@@ -2668,24 +2682,99 @@ speech.onresume = function () {
     window.speechSynthesis.speak(speech);
 }
 
+    function resumeAssistantSpeechFromPosition() {
+    const synth = window.speechSynthesis;
+
+    if (!activeSpeechText || !synth) return;
+
+    const startIndex = Math.min(
+        activeSpeechCharIndex,
+        activeSpeechText.length
+    );
+
+    const remainingText = activeSpeechText
+        .slice(startIndex)
+        .trimStart();
+
+    if (!remainingText) {
+        hideSpeechButton();
+        return;
+    }
+
+    speechGeneration++;
+
+    const currentGeneration = speechGeneration;
+
+    synth.cancel();
+
+    const speech = new SpeechSynthesisUtterance(remainingText);
+
+    activeSpeechUtterance = speech;
+    isAssistantSpeechPaused = false;
+
+    speech.lang = "ta-IN";
+    speech.rate = 1;
+    speech.pitch = 1;
+
+    const voices = synth.getVoices();
+
+    const tamilVoice = voices.find(voice =>
+        /^ta[-_]/i.test(voice.lang)
+    );
+
+    if (tamilVoice) {
+        speech.voice = tamilVoice;
+    }
+
+    speech.onstart = function () {
+        if (currentGeneration !== speechGeneration) return;
+
+        floatingSpeechButton.classList.add("active");
+        updateSpeechButton(false);
+    };
+
+    speech.onboundary = function (event) {
+        if (currentGeneration !== speechGeneration) return;
+
+        if (Number.isFinite(event.charIndex)) {
+            activeSpeechCharIndex =
+                startIndex + event.charIndex;
+        }
+    };
+
+    speech.onend = function () {
+        if (currentGeneration !== speechGeneration) return;
+
+        hideSpeechButton();
+    };
+
+    speech.onerror = function (event) {
+        if (currentGeneration !== speechGeneration) return;
+
+        console.warn("Speech playback error:", event.error);
+        hideSpeechButton();
+    };
+
+    synth.speak(speech);
+    }
+
 floatingSpeechButton.addEventListener("click", function () {
 
     const synth = window.speechSynthesis;
 
     if (!activeSpeechUtterance || !synth) return;
 
-    // Resume the same paused speech
     if (synth.paused || isAssistantSpeechPaused) {
 
-        synth.resume();
-
-        isAssistantSpeechPaused = false;
-        updateSpeechButton(false);
+        if (/Android/i.test(navigator.userAgent)) {
+            resumeAssistantSpeechFromPosition();
+        } else {
+            synth.resume();
+        }
 
         return;
     }
 
-    // Pause the currently speaking utterance
     if (synth.speaking) {
 
         synth.pause();
