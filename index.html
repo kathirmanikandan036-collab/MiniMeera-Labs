@@ -2668,20 +2668,21 @@ speech.onresume = function () {
     window.speechSynthesis.speak(speech);
 }
 
-/* FLOATING PAUSE / RESUME BUTTON */
-
 floatingSpeechButton.addEventListener("click", function () {
 
     if (!activeSpeechUtterance) return;
 
     if (isAssistantSpeechPaused) {
 
+        isAssistantSpeechPaused = false;
         window.speechSynthesis.resume();
+        updateSpeechButton(false);
 
     } else if (window.speechSynthesis.speaking) {
 
+        isAssistantSpeechPaused = true;
         window.speechSynthesis.pause();
-
+        updateSpeechButton(true);
     }
 });
 
