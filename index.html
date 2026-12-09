@@ -278,6 +278,27 @@ button {
         height: 50px;
     }
 }
+
+/* MOBILE SPEECH BUTTON TOUCH FIX */
+.floating-speech-button {
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.floating-speech-button:focus {
+    outline: none;
+}
+
+.floating-speech-button:focus-visible {
+    outline: 2px solid #16c8ff;
+    outline-offset: 4px;
+    border-radius: 50%;
+}    
     
 .topbar {
     display: flex;
