@@ -1843,6 +1843,7 @@ let pendingRequestMessages = [];
 let activeRequestController = null;
 let latestRequestId = 0;
 let activeLoadingMessage = null;
+let activePendingUserMessage = null;
 let firebaseMessageSaveQueue = Promise.resolve();
 
 try {
@@ -2255,9 +2256,9 @@ const attachmentsToSend = [
 
     welcome.style.display = "none";
 
-    addUserMessageWithAttachments(
-        userDisplayText,
-        attachmentsToSend
+    appendUserMessageToPendingBatch(
+    text,
+    newlySelectedAttachments
     );
 
     selectedAttachments = selectedAttachments.filter(
@@ -2405,6 +2406,7 @@ const attachmentsToSend = [
         // Clear completed pending messages
         pendingRequestMessages = [];
         pendingRequestAttachments = [];
+        activePendingUserMessage = null;
 
         activeLoadingMessage = null;
 
@@ -2818,6 +2820,48 @@ function addUserMessageWithAttachments(text, attachments) {
     return message;
 }
 
+/* APPEND QUESTIONS INTO ONE PENDING USER MESSAGE */
+
+function appendUserMessageToPendingBatch(text, attachments) {
+
+    if (
+        !activePendingUserMessage ||
+        !activePendingUserMessage.isConnected
+    ) {
+        activePendingUserMessage = document.createElement("div");
+        activePendingUserMessage.className = "message user";
+        messages.appendChild(activePendingUserMessage);
+    }
+
+    const batchPart = document.createElement("div");
+    batchPart.className = "user-batch-part";
+
+    if (text) {
+        const textElement = document.createElement("div");
+        textElement.textContent = text;
+        batchPart.appendChild(textElement);
+    }
+
+    attachments.forEach(file => {
+
+        if (!file.type.startsWith("image/")) return;
+
+        const image = document.createElement("img");
+
+        image.className = "message-attachment-image";
+        image.src = URL.createObjectURL(file);
+        image.alt = "Sent image";
+
+        batchPart.appendChild(image);
+    });
+
+    activePendingUserMessage.appendChild(batchPart);
+
+    chatArea.scrollTop = chatArea.scrollHeight;
+
+    return activePendingUserMessage;
+}
+    
 /* SUGGESTION BUTTONS */
 
 function useSuggestion(text) {
@@ -2848,6 +2892,7 @@ if (activeRequestController) {
 pendingRequestMessages = [];
 pendingRequestAttachments = [];
 activeLoadingMessage = null;
+activePendingUserMessage = null;
 
     // Reset current chat request state
     isSendingInCurrentChat = false;
@@ -3135,6 +3180,7 @@ if (activeRequestController) {
 pendingRequestMessages = [];
 pendingRequestAttachments = [];
 activeLoadingMessage = null;
+activePendingUserMessage = null;
 
     const sendButton = chatForm.querySelector(".send-button");
     if (sendButton) sendButton.disabled = false;
