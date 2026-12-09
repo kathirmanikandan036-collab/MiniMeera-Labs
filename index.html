@@ -2282,6 +2282,11 @@ promptBox.style.height = "auto";
         "ai"
     );
 
+     // Stop an outdated request from modifying the newly selected chat
+    if (requestGeneration !== chatGeneration) {
+     return;
+    }
+    
     try {
 
         // CREATE MULTIPART REQUEST
@@ -2347,13 +2352,15 @@ promptBox.style.height = "auto";
 
             loadingMessage.replaceChildren();
             renderAssistantResponse(loadingMessage, data.reply);
+        // Start automatic voice after the complete response is rendered
+            speakAssistantResponse(data.reply);
 
-            // Remove the previous answer notice
+       // Remove the previous answer notice
             if (activeAnswerNotice) {
                 activeAnswerNotice.remove();
             }
 
-            // Create one notice below the latest AI answer
+        // Create one notice below the latest AI answer
             activeAnswerNotice = document.createElement("div");
 
             activeAnswerNotice.textContent =
@@ -2646,7 +2653,7 @@ function renderAssistantResponse(container, responseText) {
         copyButton.addEventListener("click", async function () {
             try {
                 await navigator.clipboard.writeText(code);
-                copybutton.textContent = "✓";
+                copyButton.textContent = "✓";
                 setTimeout(() => {
                     copyButton.textContent = "Copy";
                 }, 1500);
