@@ -506,6 +506,18 @@ button {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
+
+.message.user-attachment-group .user-batch-part {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    width: 100%;
+}
+
+.message.user-attachment-group .message-attachment-image {
+    align-self: flex-end;
+}
     
 /* AI RESPONSE CODE BLOCK */
 
@@ -644,9 +656,9 @@ button {
     width: auto;
     max-width: 220px;
     max-height: 220px;
-    margin-top: 8px;
+    margin: 0;
+    border: 0;
     border-radius: 10px;
-    border: 1px solid #245080;
     object-fit: contain;
 }
 
@@ -3060,8 +3072,6 @@ function addUserMessageWithAttachments(text, attachments) {
     return message;
 }
 
-/* APPEND QUESTIONS INTO ONE PENDING USER MESSAGE */
-
 function appendUserMessageToPendingBatch(text, attachments) {
 
     if (
@@ -3069,7 +3079,9 @@ function appendUserMessageToPendingBatch(text, attachments) {
         !activePendingUserMessage.isConnected
     ) {
         activePendingUserMessage = document.createElement("div");
-        activePendingUserMessage.className = "message user";
+        activePendingUserMessage.className =
+            "message user-attachment-group";
+
         messages.appendChild(activePendingUserMessage);
     }
 
@@ -3078,7 +3090,9 @@ function appendUserMessageToPendingBatch(text, attachments) {
 
     if (text) {
         const textElement = document.createElement("div");
+        textElement.className = "user-text-bubble";
         textElement.textContent = text;
+
         batchPart.appendChild(textElement);
     }
 
