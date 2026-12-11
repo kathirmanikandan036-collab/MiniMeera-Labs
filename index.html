@@ -2562,7 +2562,57 @@ function addMessage(text, role) {
 
     return message;
 }
+    
+function addSavedUserMessage(savedMessage) {
+    const attachments = Array.isArray(savedMessage.attachments)
+        ? savedMessage.attachments
+        : [];
 
+    const images = attachments.filter(item =>
+        item &&
+        typeof item.url === "string" &&
+        item.url.startsWith("https://") &&
+        (item.type || "").startsWith("image/")
+    );
+
+    if (images.length === 0) {
+        return addMessage(
+            String(savedMessage.content ?? ""),
+            "user"
+        );
+    }
+
+    const message = document.createElement("div");
+    message.className = "message user-attachment-group";
+
+    const imageStack = document.createElement("div");
+    imageStack.className = "user-image-stack";
+
+    images.forEach(item => {
+        const image = document.createElement("img");
+        image.className = "message-attachment-image";
+        image.src = item.url;
+        image.alt = item.name || "Sent image";
+        imageStack.appendChild(image);
+    });
+
+    message.appendChild(imageStack);
+
+    const content = String(savedMessage.content ?? "");
+
+    if (content && content !== "📎 படம் இணைக்கப்பட்டது") {
+        const text = document.createElement("div");
+        text.className = "user-text-bubble";
+        text.textContent = content;
+        message.appendChild(text);
+    }
+
+    messages.appendChild(message);
+    chatArea.scrollTop = chatArea.scrollHeight;
+
+    return message;
+}
+    
 /* RENDER AI RESPONSE WITH SAFE CODE BLOCKS */
 
 /* CLEAN UNWANTED MARKDOWN SYMBOLS */
@@ -3533,7 +3583,7 @@ activePendingUserMessage = null;
 
             } else {
 
-                addMessage(content, "user");
+                addSavedUserMessage(savedMessage);
 
             }
         });
