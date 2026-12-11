@@ -2361,6 +2361,7 @@ const attachmentsToSend = [
     // Save each user message separately
     let requestGuestChatId = null;
     let requestFirebaseChatId = activeFirebaseChatId;
+    let requestFirebaseMessageId = null;
 
     try {
         if (!requestUser) {
@@ -2375,12 +2376,15 @@ const attachmentsToSend = [
                         return;
                     }
 
-                    requestFirebaseChatId =
-                        await window.MiniMeeraFirebase.saveChat(
-                            activeFirebaseChatId,
-                            userDisplayText,
-                            "user"
-                        );
+                  const savedUserMessage =
+                  await window.MiniMeeraFirebase.saveChat(
+                        activeFirebaseChatId,
+                        userDisplayText,
+                        "user"
+           );
+
+                        requestFirebaseChatId = savedUserMessage.chatId;
+                        requestFirebaseMessageId = savedUserMessage.messageId;
 
                     if (requestGeneration === chatGeneration) {
                         activeFirebaseChatId = requestFirebaseChatId;
@@ -3720,6 +3724,7 @@ import {
   getFirestore,
   doc,
   setDoc,
+  updateDoc,
   getDoc,
   collection,
   addDoc,
@@ -3851,7 +3856,6 @@ async function loginFacebook() {
   return result.user;
 }
 
-// CREATE OR SAVE CHAT MESSAGE
 async function saveChat(chatId, message, role = "user") {
   const user = requireUser();
   let activeChatId = chatId;
@@ -3875,7 +3879,7 @@ async function saveChat(chatId, message, role = "user") {
     );
   }
 
-  await addDoc(
+  const messageRef = await addDoc(
     collection(
       db, "users", user.uid, "chats",
       activeChatId, "messages"
@@ -3883,11 +3887,49 @@ async function saveChat(chatId, message, role = "user") {
     {
       role,
       content: String(message ?? ""),
+      attachments: [],
       createdAt: serverTimestamp()
     }
   );
 
-  return activeChatId;
+  return {
+    chatId: activeChatId,
+    messageId: messageRef.id
+  };
+}
+
+async function saveChatAttachments(chatId, messageId, attachments) {
+  const user = requireUser();
+
+  if (!chatId || !messageId || !Array.isArray(attachments)) {
+    return;
+  }
+
+  const validAttachments = attachments
+    .filter(item =>
+      item &&
+      typeof item.url === "string" &&
+      item.url.startsWith("https://")
+    )
+    .map(item => ({
+      url: item.url,
+      name: item.name || "image",
+      type: item.type || "image/jpeg"
+    }));
+
+  if (validAttachments.length === 0) {
+    return;
+  }
+
+  await updateDoc(
+    doc(
+      db, "users", user.uid, "chats",
+      chatId, "messages", messageId
+    ),
+    {
+      attachments: validAttachments
+    }
+  );
 }
 
 // LIST CHAT HISTORY
@@ -4012,6 +4054,7 @@ window.MiniMeeraFirebase = {
   logout: () => signOut(auth),
   saveUserProfile,
   saveChat,
+  saveChatAttachments,
   getChatList,
   getChatHistory,
   deleteChat,
