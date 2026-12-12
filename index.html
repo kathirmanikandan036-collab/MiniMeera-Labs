@@ -2396,7 +2396,14 @@ const attachmentsToSend = [
                 console.error("Firebase save queue error:", error);
             });
 
-            await saveUserTask;
+            try {
+    await saveUserTask;
+} catch (error) {
+    console.error(
+        "Firebase user message save failed; continuing AI request:",
+        error
+    );
+}
         }
 
         // Ignore outdated requests
