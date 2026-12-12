@@ -4203,5 +4203,69 @@ connectMiniMeeraAuth();
 
 </script>
 <!-- FIREBASE INTEGRATION END -->
+
+<script>
+(function () {
+
+    function protectAssistantChatSave() {
+
+        const firebase = window.MiniMeeraFirebase;
+
+        if (
+            !firebase ||
+            typeof firebase.saveChat !== "function" ||
+            firebase.saveChat.__assistantSaveProtected
+        ) {
+            return;
+        }
+
+        const originalSaveChat = firebase.saveChat;
+
+        const safeSaveChat = async function (
+            chatId,
+            message,
+            role = "user"
+        ) {
+
+            try {
+
+                return await originalSaveChat.call(
+                    firebase,
+                    chatId,
+                    message,
+                    role
+                );
+
+            } catch (error) {
+
+                if (role === "assistant") {
+
+                    console.error(
+                        "Assistant chat save error:",
+                        error
+                    );
+
+                    return chatId;
+                }
+
+                throw error;
+            }
+        };
+
+        safeSaveChat.__assistantSaveProtected = true;
+
+        firebase.saveChat = safeSaveChat;
+    }
+
+    window.addEventListener(
+        "minimeera-firebase-ready",
+        protectAssistantChatSave
+    );
+
+    protectAssistantChatSave();
+
+})();
+</script>
+
 </body>
 </html>
