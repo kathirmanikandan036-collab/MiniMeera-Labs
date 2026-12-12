@@ -3739,7 +3739,8 @@ import {
   deleteDoc,
   query,
   orderBy,
-  serverTimestamp
+  serverTimestamp,
+  writeBatch
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 // FIREBASE CONFIGURATION
@@ -3865,42 +3866,62 @@ async function loginFacebook() {
 
 async function saveChat(chatId, message, role = "user") {
   const user = requireUser();
-  let activeChatId = chatId;
 
-  if (!activeChatId) {
-    const chatRef = await addDoc(
-      collection(db, "users", user.uid, "chats"),
-      {
-        title: String(message || "").slice(0, 80),
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      }
+  const batch = writeBatch(db);
+
+  let chatRef;
+
+  if (chatId) {
+    chatRef = doc(
+      db,
+      "users",
+      user.uid,
+      "chats",
+      chatId
     );
 
-    activeChatId = chatRef.id;
-  } else {
-    await setDoc(
-      doc(db, "users", user.uid, "chats", activeChatId),
-      { updatedAt: serverTimestamp() },
+    batch.set(
+      chatRef,
+      {
+        updatedAt: serverTimestamp()
+      },
       { merge: true }
     );
+
+  } else {
+    chatRef = doc(
+      collection(db, "users", user.uid, "chats")
+    );
+
+    batch.set(chatRef, {
+      title: String(message || "").slice(0, 80),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
   }
 
-  const messageRef = await addDoc(
+  const messageRef = doc(
     collection(
-      db, "users", user.uid, "chats",
-      activeChatId, "messages"
-    ),
-    {
-      role,
-      content: String(message ?? ""),
-      attachments: [],
-      createdAt: serverTimestamp()
-    }
+      db,
+      "users",
+      user.uid,
+      "chats",
+      chatRef.id,
+      "messages"
+    )
   );
 
+  batch.set(messageRef, {
+    role,
+    content: String(message ?? ""),
+    attachments: [],
+    createdAt: serverTimestamp()
+  });
+
+  await batch.commit();
+
   return {
-    chatId: activeChatId,
+    chatId: chatRef.id,
     messageId: messageRef.id
   };
 }
