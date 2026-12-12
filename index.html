@@ -2361,7 +2361,6 @@ const attachmentsToSend = [
     // Save each user message separately
     let requestGuestChatId = null;
     let requestFirebaseChatId = activeFirebaseChatId;
-    let requestFirebaseMessageId = null;
 
     try {
         if (!requestUser) {
@@ -2376,15 +2375,12 @@ const attachmentsToSend = [
                         return;
                     }
 
-                  const savedUserMessage =
-                  await window.MiniMeeraFirebase.saveChat(
-                        activeFirebaseChatId,
-                        userDisplayText,
-                        "user"
-           );
-
-                        requestFirebaseChatId = savedUserMessage.chatId;
-                        requestFirebaseMessageId = savedUserMessage.messageId;
+                    requestFirebaseChatId =
+                        await window.MiniMeeraFirebase.saveChat(
+                            activeFirebaseChatId,
+                            userDisplayText,
+                            "user"
+                        );
 
                     if (requestGeneration === chatGeneration) {
                         activeFirebaseChatId = requestFirebaseChatId;
@@ -2396,14 +2392,7 @@ const attachmentsToSend = [
                 console.error("Firebase save queue error:", error);
             });
 
-            try {
-    await saveUserTask;
-} catch (error) {
-    console.error(
-        "Firebase user message save failed; continuing AI request:",
-        error
-    );
-}
+            await saveUserTask;
         }
 
         // Ignore outdated requests
@@ -2573,57 +2562,7 @@ function addMessage(text, role) {
 
     return message;
 }
-    
-function addSavedUserMessage(savedMessage) {
-    const attachments = Array.isArray(savedMessage.attachments)
-        ? savedMessage.attachments
-        : [];
 
-    const images = attachments.filter(item =>
-        item &&
-        typeof item.url === "string" &&
-        item.url.startsWith("https://") &&
-        (item.type || "").startsWith("image/")
-    );
-
-    if (images.length === 0) {
-        return addMessage(
-            String(savedMessage.content ?? ""),
-            "user"
-        );
-    }
-
-    const message = document.createElement("div");
-    message.className = "message user-attachment-group";
-
-    const imageStack = document.createElement("div");
-    imageStack.className = "user-image-stack";
-
-    images.forEach(item => {
-        const image = document.createElement("img");
-        image.className = "message-attachment-image";
-        image.src = item.url;
-        image.alt = item.name || "Sent image";
-        imageStack.appendChild(image);
-    });
-
-    message.appendChild(imageStack);
-
-    const content = String(savedMessage.content ?? "");
-
-    if (content && content !== "📎 படம் இணைக்கப்பட்டது") {
-        const text = document.createElement("div");
-        text.className = "user-text-bubble";
-        text.textContent = content;
-        message.appendChild(text);
-    }
-
-    messages.appendChild(message);
-    chatArea.scrollTop = chatArea.scrollHeight;
-
-    return message;
-}
-    
 /* RENDER AI RESPONSE WITH SAFE CODE BLOCKS */
 
 /* CLEAN UNWANTED MARKDOWN SYMBOLS */
@@ -3594,7 +3533,7 @@ activePendingUserMessage = null;
 
             } else {
 
-                addSavedUserMessage(savedMessage);
+                addMessage(content, "user");
 
             }
         });
@@ -3731,7 +3670,6 @@ import {
   getFirestore,
   doc,
   setDoc,
-  updateDoc,
   getDoc,
   collection,
   addDoc,
@@ -3739,8 +3677,7 @@ import {
   deleteDoc,
   query,
   orderBy,
-  serverTimestamp,
-  writeBatch
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 // FIREBASE CONFIGURATION
@@ -3864,100 +3801,43 @@ async function loginFacebook() {
   return result.user;
 }
 
+// CREATE OR SAVE CHAT MESSAGE
 async function saveChat(chatId, message, role = "user") {
   const user = requireUser();
+  let activeChatId = chatId;
 
-  const batch = writeBatch(db);
-
-  let chatRef;
-
-  if (chatId) {
-    chatRef = doc(
-      db,
-      "users",
-      user.uid,
-      "chats",
-      chatId
+  if (!activeChatId) {
+    const chatRef = await addDoc(
+      collection(db, "users", user.uid, "chats"),
+      {
+        title: String(message || "").slice(0, 80),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      }
     );
 
-    batch.set(
-      chatRef,
-      {
-        updatedAt: serverTimestamp()
-      },
+    activeChatId = chatRef.id;
+  } else {
+    await setDoc(
+      doc(db, "users", user.uid, "chats", activeChatId),
+      { updatedAt: serverTimestamp() },
       { merge: true }
     );
-
-  } else {
-    chatRef = doc(
-      collection(db, "users", user.uid, "chats")
-    );
-
-    batch.set(chatRef, {
-      title: String(message || "").slice(0, 80),
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
   }
 
-  const messageRef = doc(
+  await addDoc(
     collection(
-      db,
-      "users",
-      user.uid,
-      "chats",
-      chatRef.id,
-      "messages"
-    )
-  );
-
-  batch.set(messageRef, {
-    role,
-    content: String(message ?? ""),
-    attachments: [],
-    createdAt: serverTimestamp()
-  });
-
-  await batch.commit();
-
-  return {
-    chatId: chatRef.id,
-    messageId: messageRef.id
-  };
-}
-
-async function saveChatAttachments(chatId, messageId, attachments) {
-  const user = requireUser();
-
-  if (!chatId || !messageId || !Array.isArray(attachments)) {
-    return;
-  }
-
-  const validAttachments = attachments
-    .filter(item =>
-      item &&
-      typeof item.url === "string" &&
-      item.url.startsWith("https://")
-    )
-    .map(item => ({
-      url: item.url,
-      name: item.name || "image",
-      type: item.type || "image/jpeg"
-    }));
-
-  if (validAttachments.length === 0) {
-    return;
-  }
-
-  await updateDoc(
-    doc(
       db, "users", user.uid, "chats",
-      chatId, "messages", messageId
+      activeChatId, "messages"
     ),
     {
-      attachments: validAttachments
+      role,
+      content: String(message ?? ""),
+      createdAt: serverTimestamp()
     }
   );
+
+  return activeChatId;
 }
 
 // LIST CHAT HISTORY
@@ -4082,7 +3962,6 @@ window.MiniMeeraFirebase = {
   logout: () => signOut(auth),
   saveUserProfile,
   saveChat,
-  saveChatAttachments,
   getChatList,
   getChatHistory,
   deleteChat,
