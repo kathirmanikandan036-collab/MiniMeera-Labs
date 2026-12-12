@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2361,7 +2362,6 @@ const attachmentsToSend = [
     // Save each user message separately
     let requestGuestChatId = null;
     let requestFirebaseChatId = activeFirebaseChatId;
-    let requestFirebaseUserMessageId = null;
 
     try {
         if (!requestUser) {
@@ -2376,15 +2376,12 @@ const attachmentsToSend = [
                         return;
                     }
 
-                   const savedUserMessage =
-    await window.MiniMeeraFirebase.saveChatMessageWithId(
-        activeFirebaseChatId,
-        userDisplayText,
-        "user"
-    );
-
-requestFirebaseChatId = savedUserMessage.chatId;
-requestFirebaseUserMessageId = savedUserMessage.messageId;
+                    requestFirebaseChatId =
+                        await window.MiniMeeraFirebase.saveChat(
+                            activeFirebaseChatId,
+                            userDisplayText,
+                            "user"
+                        );
 
                     if (requestGeneration === chatGeneration) {
                         activeFirebaseChatId = requestFirebaseChatId;
@@ -2451,21 +2448,6 @@ requestFirebaseUserMessageId = savedUserMessage.messageId;
         ) {
             throw new Error(data.error || "AI request failed");
         }
-
-        // SAVE UPLOADED IMAGE DETAILS FOR THIS USER MESSAGE
-if (
-    requestUser &&
-    requestFirebaseChatId &&
-    requestFirebaseUserMessageId &&
-    Array.isArray(data.attachments) &&
-    data.attachments.length > 0
-) {
-    await window.MiniMeeraFirebase.saveChatMessageAttachments(
-        requestFirebaseChatId,
-        requestFirebaseUserMessageId,
-        data.attachments
-    );
-}
 
         // Ignore an outdated AI response
         if (
@@ -3552,7 +3534,7 @@ activePendingUserMessage = null;
 
             } else {
 
-                 addSavedUserMessage(savedMessage);
+                addMessage(content, "user");
 
             }
         });
@@ -3859,134 +3841,6 @@ async function saveChat(chatId, message, role = "user") {
   return activeChatId;
 }
 
-    // DISPLAY SAVED USER MESSAGE WITH ITS IMAGES
-function addSavedUserMessage(savedMessage) {
-    const message = document.createElement("div");
-
-    const attachments = Array.isArray(savedMessage.attachments)
-        ? savedMessage.attachments
-        : [];
-
-    const validImages = attachments.filter(item =>
-        typeof item.url === "string" &&
-        item.url.startsWith("https://res.cloudinary.com/")
-    );
-
-    message.className = validImages.length > 0
-        ? "message user-attachment-group"
-        : "message user";
-
-    if (validImages.length > 0) {
-        const imageStack = document.createElement("div");
-        imageStack.className = "user-image-stack";
-
-        validImages.forEach(item => {
-            const image = document.createElement("img");
-
-            image.className = "message-attachment-image";
-            image.src = item.url;
-            image.alt = "Sent image";
-            image.loading = "lazy";
-
-            imageStack.appendChild(image);
-        });
-
-        message.appendChild(imageStack);
-    }
-
-    const content = String(savedMessage.content ?? "");
-
-    if (content && content !== "📎 படம் இணைக்கப்பட்டது") {
-        const textElement = document.createElement("div");
-
-        textElement.textContent = content;
-
-        if (validImages.length > 0) {
-            textElement.className = "user-text-bubble";
-        }
-
-        message.appendChild(textElement);
-    }
-
-    messages.appendChild(message);
-}
-
-// SAVE USER MESSAGE AND RETURN ITS MESSAGE ID
-async function saveChatMessageWithId(chatId, message, role = "user") {
-    const user = requireUser();
-    let activeChatId = chatId;
-
-    if (!activeChatId) {
-        const chatRef = await addDoc(
-            collection(db, "users", user.uid, "chats"),
-            {
-                title: String(message || "").slice(0, 80),
-                createdAt: serverTimestamp(),
-                updatedAt: serverTimestamp()
-            }
-        );
-
-        activeChatId = chatRef.id;
-    } else {
-        await setDoc(
-            doc(db, "users", user.uid, "chats", activeChatId),
-            { updatedAt: serverTimestamp() },
-            { merge: true }
-        );
-    }
-
-    const messageRef = await addDoc(
-        collection(
-            db, "users", user.uid, "chats",
-            activeChatId, "messages"
-        ),
-        {
-            role,
-            content: String(message ?? ""),
-            createdAt: serverTimestamp()
-        }
-    );
-
-    return {
-        chatId: activeChatId,
-        messageId: messageRef.id
-    };
-}
-
-
-// SAVE IMAGE DETAILS UNDER THE CORRECT USER MESSAGE
-async function saveChatMessageAttachments(chatId, messageId, attachments) {
-    const user = requireUser();
-
-    if (!chatId || !messageId || !Array.isArray(attachments)) {
-        throw new Error("Invalid chat attachment information.");
-    }
-
-    const attachmentsRef = collection(
-        db, "users", user.uid, "chats",
-        chatId, "messages", messageId, "attachments"
-    );
-
-    for (const attachment of attachments) {
-        if (
-            !attachment ||
-            typeof attachment.url !== "string" ||
-            !attachment.url.startsWith("https://res.cloudinary.com/")
-        ) {
-            continue;
-        }
-
-        await addDoc(attachmentsRef, {
-            url: attachment.url,
-            public_id: String(attachment.public_id || ""),
-            format: String(attachment.format || ""),
-            bytes: Number(attachment.bytes || 0),
-            name: String(attachment.name || ""),
-            type: String(attachment.type || "")
-        });
-    }
-}
-    
 // LIST CHAT HISTORY
 async function getChatList() {
   const user = requireUser();
@@ -4018,32 +3872,10 @@ async function getChatHistory(chatId) {
     query(messagesRef, orderBy("createdAt", "asc"))
   );
 
- return await Promise.all(
-    result.docs.map(async item => {
-        const messageData = item.data();
-        let attachments = [];
-
-        if (messageData.role === "user") {
-            const attachmentRef = collection(
-                db, "users", user.uid, "chats",
-                chatId, "messages", item.id, "attachments"
-            );
-
-            const attachmentResult = await getDocs(attachmentRef);
-
-            attachments = attachmentResult.docs.map(attachment => ({
-                id: attachment.id,
-                ...attachment.data()
-            }));
-        }
-
-        return {
-            id: item.id,
-            ...messageData,
-            attachments
-        };
-    })
-);
+  return result.docs.map(item => ({
+    id: item.id,
+    ...item.data()
+  }));
 }
 
 // DELETE CHAT
@@ -4131,8 +3963,6 @@ window.MiniMeeraFirebase = {
   logout: () => signOut(auth),
   saveUserProfile,
   saveChat,
-  saveChatMessageWithId,
-  saveChatMessageAttachments,
   getChatList,
   getChatHistory,
   deleteChat,
