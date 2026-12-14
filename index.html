@@ -1315,6 +1315,78 @@ button {
     overflow-wrap: anywhere;
 }
 
+
+/* PROFILE HEADER DESIGN - STEP 1 */
+
+#profileArea .history-header {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto 25px;
+}
+
+#profileArea .history-header h2 {
+    color: #ffffff;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+#profileArea .history-header p {
+    color: #91a8c8;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+#profileArea .profile-card {
+    max-width: 700px;
+    padding: 36px 30px;
+    background: linear-gradient(145deg, #101e38, #080f20);
+    border: 1px solid #17618a;
+    border-radius: 20px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.28);
+}
+
+#profileArea .profile-avatar-large {
+    width: 112px;
+    height: 112px;
+    margin-bottom: 20px;
+    border: 3px solid #16c8ff;
+    box-shadow: 0 0 22px rgba(22, 200, 255, 0.18);
+}
+
+#profileArea .profile-card > h2 {
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+#profileArea .profile-card > p {
+    color: #9db5d5;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    #profileArea {
+        padding: 18px 14px;
+    }
+
+    #profileArea .history-header h2 {
+        font-size: 23px;
+    }
+
+    #profileArea .profile-card {
+        padding: 28px 18px;
+    }
+
+    #profileArea .profile-avatar-large {
+        width: 96px;
+        height: 96px;
+    }
+}
+
+
 .logout-modal {
     display: none;
     position: fixed;
