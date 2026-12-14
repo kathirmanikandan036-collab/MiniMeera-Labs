@@ -1713,7 +1713,8 @@ button {
             <div class="messages" id="messages"></div>
 
         </section>
-    <!-- PROFILE AREA -->
+    
+<!-- PROFILE AREA -->
 <section
     id="profileArea"
     class="chat-history-area"
@@ -1721,39 +1722,94 @@ button {
 >
     <div class="history-header">
         <h2>My Profile</h2>
-        <p>Your MiniMeera AI account details</p>
+        <p>Manage your MiniMeera AI account, profile and preferences.</p>
     </div>
 
     <div class="profile-card">
 
-        <div class="profile-avatar-large" id="profilePhoto">
-            M
+        <div class="profile-cover">
+            <div class="profile-cover-brand">
+                <strong>✧ MiniMeera AI</strong>
+                <span>Your Personal AI Assistant</span>
+            </div>
         </div>
 
-        <h2 id="profileName">MiniMeera User</h2>
-        <p id="profileEmail">Email not available</p>
+        <div class="profile-main-info">
+
+            <div class="profile-avatar-large" id="profilePhoto">
+                M
+            </div>
+
+            <div class="profile-user-info">
+                <h2 id="profileName">MiniMeera User</h2>
+                <p id="profileEmail">Email not available</p>
+                <span>Member</span>
+            </div>
+
+            <div class="profile-edit-action">
+                <button type="button" class="profile-edit-button">
+                    ✎ Edit Profile
+                </button>
+            </div>
+
+        </div>
 
         <div class="profile-details">
 
-            <div>
+            <div class="profile-info-card">
                 <strong>Account ID</strong>
                 <p id="profileUid">Loading...</p>
             </div>
 
-            <div>
+            <div class="profile-info-card">
                 <strong>Login Method</strong>
                 <p id="profileProvider">Loading...</p>
             </div>
 
-            <div>
+            <div class="profile-info-card">
                 <strong>Account Status</strong>
                 <p id="profileStatus">Checking...</p>
             </div>
 
         </div>
 
+        <div class="profile-quick-access">
+
+            <div class="profile-quick-card">
+                <span>♙</span>
+                <p>Subscription & Billing</p>
+            </div>
+
+            <div class="profile-quick-card">
+                <span>⚙</span>
+                <p>Settings</p>
+            </div>
+
+            <div class="profile-quick-card">
+                <span>✧</span>
+                <p>Personalization & Memory</p>
+            </div>
+
+            <div class="profile-quick-card">
+                <span>▤</span>
+                <p>Data Controls</p>
+            </div>
+
+            <div class="profile-quick-card">
+                <span>♢</span>
+                <p>Privacy & Security</p>
+            </div>
+
+            <div class="profile-quick-card">
+                <span>?</span>
+                <p>Help & Support</p>
+            </div>
+
+        </div>
+
     </div>
 </section>
+
     <!-- CHAT HISTORY AREA -->
 <section
     class="chat-history-area"
