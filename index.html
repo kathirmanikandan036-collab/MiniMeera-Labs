@@ -3813,7 +3813,143 @@ function updateProfileAvatar(element, photoURL, name) {
     }
 }
 
+
 async function selectSection(button, section) {
+
+    // CHAT HISTORY - SIDEBAR EXPAND / COLLAPSE
+    if (section === "Chat History") {
+
+        const existingList = document.getElementById(
+            "sidebarChatHistoryList"
+        );
+
+        // If already open, close it
+        if (existingList) {
+            existingList.remove();
+            button.classList.remove("active");
+            return;
+        }
+
+        // Close any other open sidebar history list
+        document.querySelectorAll(".nav-item").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        // Create the list directly below Chat History button
+        const sidebarList = document.createElement("div");
+        sidebarList.id = "sidebarChatHistoryList";
+
+        sidebarList.style.width = "100%";
+        sidebarList.style.maxHeight = "calc(100dvh - 340px)";
+        sidebarList.style.minHeight = "0";
+        sidebarList.style.overflowY = "auto";
+        sidebarList.style.overflowX = "hidden";
+        sidebarList.style.flexShrink = "1";
+        sidebarList.style.padding = "4px 0 8px";
+        sidebarList.style.display = "flex";
+        sidebarList.style.flexDirection = "column";
+        sidebarList.style.gap = "5px";
+
+        button.insertAdjacentElement("afterend", sidebarList);
+
+        const firebase = window.MiniMeeraFirebase;
+
+        if (!firebase || !firebase.auth.currentUser) {
+            sidebarList.textContent =
+                "Please login to view chat history.";
+            return;
+        }
+
+        sidebarList.textContent = "Loading...";
+
+        try {
+
+            const chats = await firebase.getChatList();
+
+            if (!sidebarList.isConnected) return;
+
+            sidebarList.replaceChildren();
+
+            if (!chats || chats.length === 0) {
+                sidebarList.textContent =
+                    "No previous conversations found.";
+                return;
+            }
+
+            chats.forEach(chat => {
+
+                const item = document.createElement("button");
+
+                item.type = "button";
+                item.textContent =
+                    chat.title || "New Conversation";
+
+                item.style.width = "100%";
+                item.style.minWidth = "0";
+                item.style.padding = "10px 12px";
+                item.style.color = "#c4d1e7";
+                item.style.background = "transparent";
+                item.style.border = "1px solid transparent";
+                item.style.borderRadius = "8px";
+                item.style.textAlign = "left";
+                item.style.fontSize = "13px";
+                item.style.whiteSpace = "nowrap";
+                item.style.overflow = "hidden";
+                item.style.textOverflow = "ellipsis";
+
+                item.addEventListener("click", async () => {
+
+                    sidebarList.remove();
+
+                    document.querySelectorAll(".nav-item")
+                        .forEach(nav => {
+                            nav.classList.remove("active");
+                        });
+
+                    const aiChatButton =
+                        document.querySelector(
+                            '.nav-item[onclick*="AI Chat"]'
+                        );
+
+                    if (aiChatButton) {
+                        aiChatButton.classList.add("active");
+                    }
+
+                    closeSidebarOnMobile();
+
+                    await openFirebaseSavedChat(
+                        chat.id,
+                        chat.title
+                    );
+                });
+
+                sidebarList.appendChild(item);
+
+            });
+
+        } catch (error) {
+
+            console.error("Sidebar Chat History Error:", error);
+
+            if (sidebarList.isConnected) {
+                sidebarList.textContent =
+                    "Unable to load chat history.";
+            }
+        }
+
+        return;
+    }
+
+    // Close Sidebar Chat History when another section is selected
+    const existingList = document.getElementById(
+        "sidebarChatHistoryList"
+    );
+
+    if (existingList) {
+        existingList.remove();
+    }
 
     document.querySelectorAll(".nav-item").forEach(item => {
         item.classList.remove("active");
@@ -3841,18 +3977,6 @@ async function selectSection(button, section) {
         return;
     }
 
-    if (section === "Chat History") {
-
-        chatArea.style.display = "none";
-        profileArea.style.display = "none";
-        composer.style.display = "none";
-        historyArea.style.display = "block";
-
-        await renderFirebaseChatHistory();
-
-        return;
-    }
-
     if (section === "Profile") {
 
         chatArea.style.display = "none";
@@ -3870,7 +3994,7 @@ async function selectSection(button, section) {
 
     alert(section + " is not connected yet.");
 }
-
+ 
 /* FIREBASE CHAT HISTORY */
 
 async function renderFirebaseChatHistory() {
