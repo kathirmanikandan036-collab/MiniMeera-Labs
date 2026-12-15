@@ -145,73 +145,8 @@ button {
     border-top: 1px solid var(--border);
 }
 
-.topbar-search {
-    display: flex;
-    align-items: center;
-    flex: 1;
-    max-width: 520px;
-    min-width: 180px;
-    height: 42px;
-    margin: 0 25px;
-    overflow: hidden;
-    background: #091326;
-    border: 1px solid #24446c;
-    border-radius: 10px;
-}
-
-.topbar-search:focus-within {
-    border-color: #087cff;
-    box-shadow: 0 0 15px rgba(0, 124, 255, .12);
-}
-
-.topbar-search-input {
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    padding: 0 14px;
-    color: #f4f8ff;
-    background: transparent;
-    border: 0;
-    outline: 0;
-    font-size: 13px;
-}
-
-.topbar-search-input::placeholder {
-    color: #8b9bb8;
-}
-
-.topbar-search-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 100%;
-    flex-shrink: 0;
-    color: white;
-    background: linear-gradient(135deg, #087cff, #00aaff);
-    border: 0;
-    border-left: 1px solid #1269d8;
-}
-
-.topbar-search-button:hover {
-    filter: brightness(1.15);
-}
-
 @media (max-width: 700px) {
-    .topbar-search {
-        min-width: 100px;
-        margin: 0 8px;
-    }
-
-    .topbar-search-input {
-        padding: 0 8px;
-        font-size: 12px;
-    }
-
-    .topbar-search-button {
-        width: 40px;
-    }
-}
+  }
     
 .profile-avatar-button {
     display: flex;
