@@ -163,18 +163,6 @@ button {
     height: 36px;
     border-radius: 50%;
 }
-
-.profile-avatar-button .avatar {
-    overflow: hidden;
-}
-
-.profile-avatar-button .avatar img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 50%;
-}
     
 .profile {
     display: flex;
@@ -1764,73 +1752,6 @@ button {
 #profileArea > .history-header {
     display: none;
 }
-
-    
-/* MINIMEERA SIDEBAR SEARCH */
-
-.sidebar-bottom-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    margin-top: 8px;
-}
-
-.sidebar-search {
-    display: flex;
-    align-items: center;
-    flex: 1;
-    min-width: 0;
-    height: 44px;
-    padding: 3px 4px 3px 13px;
-    background: #071329;
-    border: 1px solid #16c8ff;
-    border-radius: 25px;
-    box-shadow:
-        0 0 8px rgba(22, 200, 255, .45),
-        inset 0 0 8px rgba(22, 200, 255, .08);
-}
-
-.sidebar-search input {
-    flex: 1;
-    min-width: 0;
-    width: 100%;
-    height: 100%;
-    color: #ffffff;
-    background: transparent;
-    border: 0;
-    outline: none;
-    font-size: 13px;
-}
-
-.sidebar-search input::placeholder {
-    color: #8b9bb8;
-}
-
-.sidebar-search-icon {
-    flex: 0 0 38px;
-    width: 38px;
-    height: 38px;
-    display: grid;
-    place-items: center;
-    color: #ffffff;
-    background: linear-gradient(135deg, #087cff, #00baff);
-    border-radius: 50%;
-}
-
-.sidebar-search-icon svg {
-    width: 21px;
-    height: 21px;
-    stroke: currentColor;
-    fill: none;
-    stroke-width: 2.5;
-}
-
-.sidebar-bottom-row .profile-avatar-button {
-    flex: 0 0 44px;
-    margin: 0;
-}
-
     
 </style>
 </head>
@@ -1845,37 +1766,14 @@ button {
             <img
                 src="MiniMeeraLabs.jpg"
                 alt="MiniMeera Labs Logo"
-                
-<div class="sidebar-bottom-row">
+                onerror="this.style.display='none'"
+            >
 
-    <div class="sidebar-search">
-
-        <input
-            type="search"
-            id="sidebarSearchInput"
-            placeholder="தேடுக..."
-            aria-label="Search"
-        >
-
-        <span class="sidebar-search-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="7"></circle>
-                <path d="M16 16L21 21"></path>
-            </svg>
-        </span>
-
-    </div>
-
-    <button
-        type="button"
-        class="profile-avatar-button"
-        onclick="openProfile()"
-        aria-label="My Profile"
-    >
-        <span class="avatar" id="sidebarProfileAvatar"></span>
-    </button>
-
-</div>
+            <div class="brand-name">
+                MiniMeera
+                <span>LABS</span>
+            </div>
+        </div>
 
         <button class="new-chat" onclick="newChat()">
             ＋ &nbsp; New Chat
