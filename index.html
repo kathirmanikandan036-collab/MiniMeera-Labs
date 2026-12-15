@@ -144,51 +144,6 @@ button {
     padding-top: 14px;
     border-top: 1px solid var(--border);
 }
-
-    .sidebar-chats-section {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
-    overflow: hidden;
-}
-
-.sidebar-chat-list {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding: 0 4px 10px;
-}
-
-.sidebar-chat-item {
-    display: block;
-    width: 100%;
-    margin: 3px 0;
-    padding: 10px 12px;
-    color: #c4d1e7;
-    text-align: left;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    cursor: pointer;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.sidebar-chat-item:hover {
-    color: #ffffff;
-    background: #101f3a;
-    border-color: #19365e;
-}
-
-.sidebar-chat-status {
-    padding: 8px 12px;
-    color: #8b9bb8;
-    font-size: 12px;
-}
-
     
 /* MINIMEERA SIDEBAR SEARCH + PROFILE ROW */
 
@@ -1926,16 +1881,13 @@ button {
             AI Chat
         </button>
 
-   <div class="sidebar-chats-section">
-    <div class="nav-label">Chats</div>
-
-    <div
-        class="sidebar-chat-list"
-        id="sidebarChatList"
-    >
-        <p class="sidebar-chat-status">Loading chats...</p>
-    </div>
-</div>
+        <button
+    class="nav-item"
+    onclick="selectSection(this, 'Chat History')"
+>
+    <span class="nav-icon">◷</span>
+    Chat History
+</button>
     
         <div class="nav-label">Developer Tools</div>
 
