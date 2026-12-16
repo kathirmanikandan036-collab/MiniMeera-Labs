@@ -3691,6 +3691,7 @@ activePendingUserMessage = null;
     // Reset active chat IDs
     activeGuestChatId = null;
     activeFirebaseChatId = null;
+    localStorage.removeItem("minimeera_last_open_chat_v1");
 
     // Hide Chat History
     document.getElementById("chatHistoryArea").style.display = "none";
