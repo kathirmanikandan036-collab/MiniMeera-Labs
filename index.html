@@ -2971,22 +2971,22 @@ const attachmentsToSend = [
             return;
         }
 
-        // Save only the latest AI response
-        if (!requestUser && requestGuestChatId) {
-            saveGuestMessage(
-                data.reply,
-                "ai",
-                requestGuestChatId
-            );
-        }
+      // Save only the latest AI response
+if (!requestUser && requestGuestChatId) {
+    saveGuestMessage(
+        data.reply,
+        "ai",
+        requestGuestChatId
+    );
+}
 
-        if (requestUser && requestFirebaseChatId) {
-            await window.MiniMeeraFirebase.saveChat(
-                requestFirebaseChatId,
-                data.reply,
-                "assistant"
-            );
-        }
+if (requestUser && requestFirebaseChatId) {
+    await window.MiniMeeraFirebase.saveChat(
+        requestFirebaseChatId,
+        data.reply,
+        "assistant"
+    );
+}
 
         // Check again after Firebase save
         if (
