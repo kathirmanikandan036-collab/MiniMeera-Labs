@@ -3661,7 +3661,9 @@ function useSuggestion(text) {
 /* NEW CHAT */
 
 function newChat() {
-
+    
+    stopAssistantSpeech();
+    
     // Start a new chat generation
     chatGeneration++;
     latestRequestId++;
