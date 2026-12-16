@@ -4283,6 +4283,150 @@ window.addEventListener("minimeera-firebase-ready", function () {
         );
     });
 });
+
+
+   
+/* SIDEBAR CHAT HISTORY SEARCH */
+
+(function () {
+    const searchInput = document.getElementById("sidebarSearchInput");
+    if (!searchInput || searchInput.dataset.searchReady === "true") return;
+
+    searchInput.dataset.searchReady = "true";
+
+    let searchTimer = null;
+    let searchRequest = 0;
+
+    searchInput.addEventListener("input", function () {
+        clearTimeout(searchTimer);
+
+        const searchText = this.value.trim().toLocaleLowerCase();
+        const requestId = ++searchRequest;
+
+        if (!searchText) {
+            const oldList = document.getElementById("sidebarChatHistoryList");
+            if (oldList) oldList.remove();
+            return;
+        }
+
+        searchTimer = setTimeout(async () => {
+            const firebase = window.MiniMeeraFirebase;
+
+            if (!firebase || !firebase.auth.currentUser) return;
+
+            let resultList = document.getElementById("sidebarChatHistoryList");
+
+            if (!resultList) {
+                resultList = document.createElement("div");
+                resultList.id = "sidebarChatHistoryList";
+
+                const historyButton = document.querySelector(
+                    '.nav-item[onclick*="Chat History"]'
+                );
+
+                if (!historyButton) return;
+
+                historyButton.insertAdjacentElement("afterend", resultList);
+            }
+
+            resultList.replaceChildren();
+            resultList.style.width = "100%";
+            resultList.style.maxHeight = "calc(100dvh - 340px)";
+            resultList.style.minHeight = "0";
+            resultList.style.overflowY = "auto";
+            resultList.style.overflowX = "hidden";
+            resultList.style.display = "flex";
+            resultList.style.flexDirection = "column";
+            resultList.style.gap = "5px";
+
+            resultList.textContent = "தேடுகிறது...";
+
+            try {
+                const chats = await firebase.getChatList();
+
+                const matchingChats = [];
+
+                for (const chat of chats || []) {
+                    const title = String(chat.title || "").toLocaleLowerCase();
+
+                    if (title.includes(searchText)) {
+                        matchingChats.push(chat);
+                        continue;
+                    }
+
+                    const messages = await firebase.getChatHistory(chat.id);
+
+                    const found = (messages || []).some(message =>
+                        String(message.content || "")
+                            .toLocaleLowerCase()
+                            .includes(searchText)
+                    );
+
+                    if (found) matchingChats.push(chat);
+
+                    if (requestId !== searchRequest) return;
+                }
+
+                if (requestId !== searchRequest || !resultList.isConnected) return;
+
+                resultList.replaceChildren();
+
+                if (matchingChats.length === 0) {
+                    resultList.textContent = "பொருந்தும் உரையாடல் கிடைக்கவில்லை.";
+                    return;
+                }
+
+                matchingChats.forEach(chat => {
+                    const item = document.createElement("button");
+
+                    item.type = "button";
+                    item.textContent = chat.title || "New Conversation";
+
+                    item.style.width = "100%";
+                    item.style.minWidth = "0";
+                    item.style.padding = "10px 12px";
+                    item.style.color = "#c4d1e7";
+                    item.style.background = "transparent";
+                    item.style.border = "1px solid transparent";
+                    item.style.borderRadius = "8px";
+                    item.style.textAlign = "left";
+                    item.style.fontSize = "13px";
+                    item.style.lineHeight = "1.4";
+                    item.style.overflowWrap = "anywhere";
+
+                    item.addEventListener("click", async () => {
+                        resultList.remove();
+
+                        document.querySelectorAll(".nav-item").forEach(nav => {
+                            nav.classList.remove("active");
+                        });
+
+                        const aiButton = document.querySelector(
+                            '.nav-item[onclick*="AI Chat"]'
+                        );
+
+                        if (aiButton) aiButton.classList.add("active");
+
+                        closeSidebarOnMobile();
+
+                        await openFirebaseSavedChat(chat.id, chat.title);
+                    });
+
+                    resultList.appendChild(item);
+                });
+
+            } catch (error) {
+                console.error("Sidebar Search Error:", error);
+
+                if (resultList.isConnected) {
+                    resultList.textContent = "தேடலில் பிழை ஏற்பட்டது.";
+                }
+            }
+        }, 350);
+    });
+})();
+
+    
 </script>
 <!-- FIREBASE INTEGRATION START -->
 <script type="module">
