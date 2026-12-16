@@ -4303,6 +4303,28 @@ function closeSidebarOnMobile() {
 
 }
 
+    // CLOSE MOBILE SIDEBAR WHEN TAPPING OUTSIDE
+document.addEventListener("pointerdown", function (event) {
+
+    if (window.innerWidth > 700) return;
+
+    const sidebar = document.getElementById("sidebar");
+    const target = event.target;
+
+    if (!(target instanceof Element)) return;
+
+    if (target.closest(".menu-toggle")) return;
+
+    if (
+        sidebar &&
+        sidebar.classList.contains("open") &&
+        !sidebar.contains(target)
+    ) {
+        closeSidebarOnMobile();
+    }
+
+});
+
 /* TEXTAREA AUTO RESIZE */
 
 promptBox.addEventListener("input", function() {
