@@ -4172,11 +4172,60 @@ activePendingUserMessage = null;
 
                 lastAssistantMessageElement = aiMessage;
 
-            } else {
+                      } else {
 
-                addMessage(content, "user");
+                if (
+                    Array.isArray(savedMessage.attachments) &&
+                    savedMessage.attachments.length > 0
+                ) {
+                    const attachmentGroup =
+                        document.createElement("div");
+
+                    attachmentGroup.className =
+                        "message user user-attachment-group";
+
+                    const imageStack =
+                        document.createElement("div");
+
+                    imageStack.className = "user-image-stack";
+
+                    savedMessage.attachments.forEach(attachment => {
+                        if (
+                            !attachment ||
+                            typeof attachment.url !== "string" ||
+                            !attachment.url.startsWith(
+                                "https://res.cloudinary.com/"
+                            )
+                        ) {
+                            return;
+                        }
+
+                        const image =
+                            document.createElement("img");
+
+                        image.className = "message-attachment-image";
+                        image.src = attachment.url;
+                        image.alt = "Uploaded image";
+                        image.loading = "lazy";
+
+                        imageStack.appendChild(image);
+                    });
+
+                    if (imageStack.children.length > 0) {
+                        attachmentGroup.appendChild(imageStack);
+                        messages.appendChild(attachmentGroup);
+                    } else {
+                        addMessage(content, "user");
+                    }
+
+                } else {
+
+                    addMessage(content, "user");
+
+                }
 
             }
+                
         });
 
         // Add the existing AI information notice
