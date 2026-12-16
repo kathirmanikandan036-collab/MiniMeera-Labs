@@ -2980,6 +2980,19 @@ if (!requestUser && requestGuestChatId) {
     );
 }
 
+// Save uploaded images to Firebase
+if (
+    requestUser &&
+    requestFirebaseChatId &&
+    Array.isArray(data.attachments) &&
+    data.attachments.length > 0
+) {
+    await window.MiniMeeraFirebase.saveChatAttachments(
+        requestFirebaseChatId,
+        data.attachments
+    );
+}
+        
 if (requestUser && requestFirebaseChatId) {
     await window.MiniMeeraFirebase.saveChat(
         requestFirebaseChatId,
