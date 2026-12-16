@@ -4106,6 +4106,8 @@ async function openFirebaseSavedChat(chatId, chatTitle) {
         return;
     }
 
+        stopAssistantSpeech();
+
     // Stop the previous chat response from updating this screen
     const loadGeneration = ++chatGeneration;
     isSendingInCurrentChat = false;
