@@ -4625,6 +4625,46 @@ async function saveChat(chatId, message, role = "user") {
   return activeChatId;
 }
 
+
+// SAVE CHAT IMAGE ATTACHMENTS
+async function saveChatAttachments(chatId, attachments) {
+  const user = requireUser();
+
+  if (!chatId || !Array.isArray(attachments) || attachments.length === 0) {
+    return;
+  }
+
+  const safeAttachments = attachments
+    .filter(item =>
+      item &&
+      typeof item.url === "string" &&
+      item.url.startsWith("https://res.cloudinary.com/")
+    )
+    .map(item => ({
+      url: item.url,
+      public_id: item.public_id || "",
+      format: item.format || "",
+      name: item.name || "",
+      type: item.type || ""
+    }));
+
+  if (safeAttachments.length === 0) return;
+
+  await addDoc(
+    collection(
+      db, "users", user.uid, "chats",
+      chatId, "messages"
+    ),
+    {
+      role: "user",
+      content: "📎 படம் இணைக்கப்பட்டது",
+      attachments: safeAttachments,
+      createdAt: serverTimestamp()
+    }
+  );
+}
+
+
 // LIST CHAT HISTORY
 async function getChatList() {
   const user = requireUser();
