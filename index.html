@@ -2172,7 +2172,7 @@ button {
         <div class="profile-details">
 
             <div class="profile-info-card">
-                <strong>Account ID</strong>
+               <strong>Username</strong>
                 <p id="profileUid">Loading...</p>
             </div>
 
@@ -3801,8 +3801,7 @@ async function openProfile() {
 
     document.getElementById("profileName").textContent = name;
     document.getElementById("profileEmail").textContent = email;
-    document.getElementById("profileUid").textContent =
-        user?.uid || "Guest account";
+    document.getElementById("profileUid").textContent = name;
 
     document.getElementById("profileProvider").textContent =
         providerNames[providerId] || providerId;
@@ -3831,6 +3830,7 @@ async function openProfile() {
 
             document.getElementById("profileName").textContent = name;
             document.getElementById("profileEmail").textContent = email;
+            document.getElementById("profileUid").textContent = name;
 
             updateProfileAvatar(
                 document.getElementById("profilePhoto"),
