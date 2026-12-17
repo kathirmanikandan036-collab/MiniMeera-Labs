@@ -4926,38 +4926,70 @@ window.addEventListener("minimeera-firebase-ready", function () {
 
      
 /* EDIT PROFILE - PAGE NAVIGATION */
-
-function openEditProfile() {
+async function openEditProfile() {
     const profileArea = document.getElementById("profileArea");
     const editArea = document.getElementById("editProfileArea");
     const chatArea = document.getElementById("chatArea");
     const historyArea = document.getElementById("chatHistoryArea");
     const composer = document.querySelector(".composer-area");
 
-    if (!profileArea || !editArea) return;
+    const firebase = window.MiniMeeraFirebase;
 
-    const name = document.getElementById("profileName")?.textContent || "";
-    const email = document.getElementById("profileEmail")?.textContent || "";
+    if (!profileArea || !editArea || !firebase?.auth?.currentUser) {
+        alert("Please login first.");
+        return;
+    }
 
-    document.getElementById("editProfileName").value = name;
-    document.getElementById("editProfileEmail").value = email;
+    try {
+        const savedProfile = await firebase.getUserProfile();
 
-    const sourcePhoto = document.querySelector("#profilePhoto img");
-    const photoURL = sourcePhoto ? sourcePhoto.src : null;
+        const name =
+            savedProfile.display_name ||
+            document.getElementById("profileName")?.textContent || "";
 
-    updateProfileAvatar(
-        document.getElementById("editProfilePhoto"),
-        photoURL,
-        name
-    );
+        document.getElementById("editProfileName").value = name;
+        document.getElementById("editProfileEmail").value =
+            firebase.auth.currentUser.email || "";
 
-    profileArea.style.display = "none";
-    chatArea.style.display = "none";
-    historyArea.style.display = "none";
-    composer.style.display = "none";
-    editArea.style.display = "block";
+        document.getElementById("editProfilePhone").value =
+            savedProfile.phone_number || "";
 
-    document.getElementById("pageTitle").textContent = "Edit Profile";
+        document.getElementById("editProfileGender").value =
+            savedProfile.gender || "";
+
+        document.getElementById("editProfileDOB").value =
+            savedProfile.date_of_birth || "";
+
+        document.getElementById("editProfileCity").value =
+            savedProfile.city || "";
+
+        document.getElementById("editProfileState").value =
+            savedProfile.state || "";
+
+        document.getElementById("editProfileCountry").value =
+            savedProfile.country || "";
+
+        const sourcePhoto = document.querySelector("#profilePhoto img");
+        const photoURL = sourcePhoto ? sourcePhoto.src : null;
+
+        updateProfileAvatar(
+            document.getElementById("editProfilePhoto"),
+            photoURL,
+            name
+        );
+
+        profileArea.style.display = "none";
+        chatArea.style.display = "none";
+        historyArea.style.display = "none";
+        composer.style.display = "none";
+        editArea.style.display = "block";
+
+        document.getElementById("pageTitle").textContent = "Edit Profile";
+
+    } catch (error) {
+        console.error("Edit Profile Load Error:", error);
+        alert("Profile details could not be loaded.");
+    }
 }
 
 function closeEditProfile() {
@@ -5370,6 +5402,7 @@ window.MiniMeeraFirebase = {
   getMemories,
   deleteMemory,
   getUserProfile,
+  updateUserProfile,
   onAuthStateChanged: watchAuthState
 };
 
