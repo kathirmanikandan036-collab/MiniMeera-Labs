@@ -4917,6 +4917,61 @@ window.addEventListener("minimeera-firebase-ready", function () {
     });
 })();
 
+     
+/* EDIT PROFILE - PAGE NAVIGATION */
+
+function openEditProfile() {
+    const profileArea = document.getElementById("profileArea");
+    const editArea = document.getElementById("editProfileArea");
+    const chatArea = document.getElementById("chatArea");
+    const historyArea = document.getElementById("chatHistoryArea");
+    const composer = document.querySelector(".composer-area");
+
+    if (!profileArea || !editArea) return;
+
+    const name = document.getElementById("profileName")?.textContent || "";
+    const email = document.getElementById("profileEmail")?.textContent || "";
+
+    document.getElementById("editProfileName").value = name;
+    document.getElementById("editProfileEmail").value = email;
+
+    const sourcePhoto = document.querySelector("#profilePhoto img");
+    const photoURL = sourcePhoto ? sourcePhoto.src : null;
+
+    updateProfileAvatar(
+        document.getElementById("editProfilePhoto"),
+        photoURL,
+        name
+    );
+
+    profileArea.style.display = "none";
+    chatArea.style.display = "none";
+    historyArea.style.display = "none";
+    composer.style.display = "none";
+    editArea.style.display = "block";
+
+    document.getElementById("pageTitle").textContent = "Edit Profile";
+}
+
+function closeEditProfile() {
+    const editArea = document.getElementById("editProfileArea");
+
+    if (editArea) {
+        editArea.style.display = "none";
+    }
+
+    openProfile();
+}
+
+document.querySelector(".profile-edit-button")
+    ?.addEventListener("click", openEditProfile);
+
+document.querySelector(".edit-profile-back")
+    ?.addEventListener("click", closeEditProfile);
+
+document.querySelector(".edit-profile-cancel")
+    ?.addEventListener("click", closeEditProfile);
+
     
 </script>
 <!-- FIREBASE INTEGRATION START -->
