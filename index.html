@@ -2226,6 +2226,139 @@ button {
 </section>
 
     <!-- CHAT HISTORY AREA -->
+
+     
+<!-- EDIT PROFILE AREA -->
+<section
+    id="editProfileArea"
+    class="chat-history-area"
+    style="display: none;"
+>
+    <div class="edit-profile-container">
+
+        <div class="edit-profile-header">
+            <button type="button" class="edit-profile-back">
+                ←
+            </button>
+
+            <div>
+                <h2>Edit Profile</h2>
+                <p>Manage your personal account information</p>
+            </div>
+        </div>
+
+        <div class="edit-profile-card">
+
+            <div class="edit-profile-photo-section">
+                <div class="edit-profile-avatar" id="editProfilePhoto">
+                    M
+                </div>
+
+                <div>
+                    <h3>Profile Photo</h3>
+                    <p>Choose a photo for your account</p>
+                    <button type="button" class="edit-photo-button">
+                        Change Profile Photo
+                    </button>
+                </div>
+            </div>
+
+            <div class="edit-profile-divider"></div>
+
+            <div class="edit-profile-fields">
+
+                <div class="edit-profile-field">
+                    <label for="editProfileName">Profile Name</label>
+                    <input
+                        type="text"
+                        id="editProfileName"
+                        placeholder="Enter your profile name"
+                    >
+                </div>
+
+                <div class="edit-profile-field">
+                    <label for="editProfileEmail">Gmail Address</label>
+                    <input
+                        type="email"
+                        id="editProfileEmail"
+                        readonly
+                    >
+                </div>
+
+                <div class="edit-profile-field">
+                    <label for="editProfilePhone">Phone Number</label>
+                    <input
+                        type="tel"
+                        id="editProfilePhone"
+                        placeholder="Enter phone number"
+                    >
+                </div>
+
+                <div class="edit-profile-field">
+                    <label for="editProfileGender">Gender</label>
+                    <select id="editProfileGender">
+                        <option value="">Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                        <option value="Prefer not to say">Prefer not to say</option>
+                    </select>
+                </div>
+
+                <div class="edit-profile-field">
+                    <label for="editProfileDOB">Date of Birth</label>
+                    <input
+                        type="date"
+                        id="editProfileDOB"
+                    >
+                </div>
+
+                <div class="edit-profile-field">
+                    <label for="editProfileCity">City</label>
+                    <input
+                        type="text"
+                        id="editProfileCity"
+                        placeholder="Enter your city"
+                    >
+                </div>
+
+                <div class="edit-profile-field">
+                    <label for="editProfileState">State</label>
+                    <input
+                        type="text"
+                        id="editProfileState"
+                        placeholder="Enter your state"
+                    >
+                </div>
+
+                <div class="edit-profile-field">
+                    <label for="editProfileCountry">Country</label>
+                    <input
+                        type="text"
+                        id="editProfileCountry"
+                        placeholder="Enter your country"
+                    >
+                </div>
+
+            </div>
+
+            <div class="edit-profile-actions">
+                <button type="button" class="edit-profile-cancel">
+                    Cancel
+                </button>
+
+                <button type="button" class="edit-profile-save">
+                    Save Changes
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+<!-- EDIT PROFILE AREA END -->
+
+        
 <section
     class="chat-history-area"
     id="chatHistoryArea"
