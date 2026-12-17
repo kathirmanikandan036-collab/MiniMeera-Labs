@@ -3806,8 +3806,10 @@ async function openProfile() {
     document.getElementById("profileProvider").textContent =
         providerNames[providerId] || providerId;
 
-    document.getElementById("profileStatus").textContent =
-        user ? "Signed in" : "Guest Mode";
+    const profileStatus = document.getElementById("profileStatus");
+
+       profileStatus.textContent = user ? "ACTIVE" : "INACTIVE";
+       profileStatus.style.color = user ? "#22c55e" : "#ef4444";
 
     updateProfileAvatar(
         document.getElementById("profilePhoto"),
