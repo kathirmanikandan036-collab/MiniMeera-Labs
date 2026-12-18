@@ -2580,6 +2580,281 @@ button {
 
     <!-- CHAT HISTORY AREA -->
 
+    
+<!-- MINIMEERA PROFILE SETTINGS PAGE -->
+<section
+    id="profileSettingsArea"
+    class="chat-history-area"
+    style="display: none;"
+>
+    <div class="settings-container">
+
+        <div class="settings-header">
+            <div>
+                <h2>Settings</h2>
+                <p>Manage your MiniMeera AI preferences and experience.</p>
+            </div>
+        </div>
+
+        <div class="settings-layout">
+
+            <!-- SETTINGS CATEGORY NAVIGATION -->
+            <nav class="settings-navigation" aria-label="Settings categories">
+
+                <button type="button" class="settings-nav-item active"
+                    data-settings-tab="language">
+                    <span>文</span>
+                    <span>Language & Locale</span>
+                </button>
+
+                <button type="button" class="settings-nav-item"
+                    data-settings-tab="appearance">
+                    <span>◐</span>
+                    <span>Appearance</span>
+                </button>
+
+                <button type="button" class="settings-nav-item"
+                    data-settings-tab="chat">
+                    <span>▤</span>
+                    <span>Chat & Input</span>
+                </button>
+
+                <button type="button" class="settings-nav-item"
+                    data-settings-tab="voice">
+                    <span>♫</span>
+                    <span>Voice, Mic & Live</span>
+                </button>
+
+                <button type="button" class="settings-nav-item"
+                    data-settings-tab="notifications">
+                    <span>♧</span>
+                    <span>Notifications & Sound</span>
+                </button>
+
+                <button type="button" class="settings-nav-item"
+                    data-settings-tab="reset">
+                    <span>↻</span>
+                    <span>Reset Defaults</span>
+                </button>
+
+            </nav>
+
+            <!-- SETTINGS CONTENT -->
+            <div class="settings-content">
+
+                <!-- LANGUAGE & LOCALE -->
+                <section class="settings-panel active"
+                    data-settings-panel="language">
+
+                    <h3>Language & Locale</h3>
+                    <p>Choose how MiniMeera AI communicates with you.</p>
+
+                    <div class="settings-field">
+                        <label for="settingsUILanguage">Interface Language</label>
+                        <select id="settingsUILanguage">
+                            <option value="ta">தமிழ்</option>
+                            <option value="en">English</option>
+                        </select>
+                    </div>
+
+                    <div class="settings-field">
+                        <label for="settingsResponseLanguage">Response Language</label>
+                        <select id="settingsResponseLanguage">
+                            <option value="auto">Auto Detect</option>
+                            <option value="ta">Tamil</option>
+                            <option value="en">English</option>
+                            <option value="tanglish">Tanglish</option>
+                        </select>
+                    </div>
+
+                    <div class="settings-field">
+                        <label for="settingsDateFormat">Date Format</label>
+                        <select id="settingsDateFormat">
+                            <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                            <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                            <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                        </select>
+                    </div>
+
+                    <div class="settings-field">
+                        <label for="settingsTimeFormat">Time Format</label>
+                        <select id="settingsTimeFormat">
+                            <option value="12">12-hour</option>
+                            <option value="24">24-hour</option>
+                        </select>
+                    </div>
+
+                </section>
+
+                <!-- APPEARANCE -->
+                <section class="settings-panel"
+                    data-settings-panel="appearance" hidden>
+
+                    <h3>Appearance</h3>
+                    <p>Customize the visual experience.</p>
+
+                    <div class="settings-field">
+                        <label for="settingsTheme">Theme</label>
+                        <select id="settingsTheme">
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                            <option value="system">System Default</option>
+                        </select>
+                    </div>
+
+                    <div class="settings-field">
+                        <label for="settingsFontSize">Font Size</label>
+                        <select id="settingsFontSize">
+                            <option value="small">Small</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="large">Large</option>
+                        </select>
+                    </div>
+
+                </section>
+
+                <!-- CHAT & INPUT -->
+                <section class="settings-panel"
+                    data-settings-panel="chat" hidden>
+
+                    <h3>Chat & Input</h3>
+                    <p>Control how messages are written and displayed.</p>
+
+                    <div class="settings-toggle-row">
+                        <div>
+                            <strong>Enter to Send</strong>
+                            <p>Press Enter to send a message.</p>
+                        </div>
+                        <input type="checkbox" id="settingsEnterToSend">
+                    </div>
+
+                    <div class="settings-toggle-row">
+                        <div>
+                            <strong>Streaming Typing</strong>
+                            <p>Display AI responses as they are generated.</p>
+                        </div>
+                        <input type="checkbox" id="settingsStreaming" checked>
+                    </div>
+
+                    <div class="settings-toggle-row">
+                        <div>
+                            <strong>Show Message Timestamps</strong>
+                            <p>Display the time of each conversation message.</p>
+                        </div>
+                        <input type="checkbox" id="settingsTimestamps" checked>
+                    </div>
+
+                </section>
+
+                <!-- VOICE, MIC & LIVE -->
+                <section class="settings-panel"
+                    data-settings-panel="voice" hidden>
+
+                    <h3>Voice, Mic & Live</h3>
+                    <p>Manage voice interaction preferences.</p>
+
+                    <div class="settings-field">
+                        <label for="settingsVoice">Voice Output</label>
+                        <select id="settingsVoice">
+                            <option value="default">Default Voice</option>
+                        </select>
+                    </div>
+
+                    <div class="settings-field">
+                        <label for="settingsVoiceSpeed">Voice Speed</label>
+                        <select id="settingsVoiceSpeed">
+                            <option value="0.75">Slow</option>
+                            <option value="1" selected>Normal</option>
+                            <option value="1.25">Fast</option>
+                            <option value="1.5">Very Fast</option>
+                        </select>
+                    </div>
+
+                    <div class="settings-toggle-row">
+                        <div>
+                            <strong>Automatic Voice Reading</strong>
+                            <p>Read AI responses aloud automatically.</p>
+                        </div>
+                        <input type="checkbox" id="settingsAutoRead">
+                    </div>
+
+                    <div class="settings-toggle-row">
+                        <div>
+                            <strong>Microphone Access</strong>
+                            <p>Allow voice input when microphone permission is granted.</p>
+                        </div>
+                        <input type="checkbox" id="settingsMicEnabled">
+                    </div>
+
+                    <div class="settings-info">
+                        Live features will be available when the Live service is implemented.
+                    </div>
+
+                </section>
+
+                <!-- NOTIFICATIONS & SOUND -->
+                <section class="settings-panel"
+                    data-settings-panel="notifications" hidden>
+
+                    <h3>Notifications & Sound</h3>
+                    <p>Manage notification and sound preferences.</p>
+
+                    <div class="settings-toggle-row">
+                        <div>
+                            <strong>Chat Sounds</strong>
+                            <p>Play sounds during chat interactions.</p>
+                        </div>
+                        <input type="checkbox" id="settingsChatSounds">
+                    </div>
+
+                    <div class="settings-toggle-row">
+                        <div>
+                            <strong>Notification Sounds</strong>
+                            <p>Play sound for supported notifications.</p>
+                        </div>
+                        <input type="checkbox" id="settingsNotificationSounds">
+                    </div>
+
+                    <div class="settings-toggle-row">
+                        <div>
+                            <strong>Update Alerts</strong>
+                            <p>Receive important MiniMeera AI update notifications.</p>
+                        </div>
+                        <input type="checkbox" id="settingsUpdateAlerts" checked>
+                    </div>
+
+                </section>
+
+                <!-- RESET DEFAULTS -->
+                <section class="settings-panel"
+                    data-settings-panel="reset" hidden>
+
+                    <h3>Reset Defaults</h3>
+                    <p>Restore the original MiniMeera AI settings.</p>
+
+                    <div class="settings-warning">
+                        Resetting will restore settings preferences only.
+                        Your chat history, memories and profile information
+                        will not be deleted.
+                    </div>
+
+                    <button type="button" id="settingsResetButton">
+                        Reset All Settings
+                    </button>
+
+                </section>
+
+                <div class="settings-save-status"
+                    id="settingsSaveStatus"
+                    aria-live="polite"></div>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+<!-- MINIMEERA PROFILE SETTINGS PAGE END -->
+
      
 <!-- EDIT PROFILE AREA -->
 <section
