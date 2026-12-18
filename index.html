@@ -2414,6 +2414,75 @@ button {
     }
 }
 
+    /* MINIMEERA PURE BLACK THEME */
+
+html[data-theme="black"] {
+    color-scheme: dark;
+
+    --bg: #000000;
+    --sidebar: #000000;
+    --panel: #080808;
+    --border: #292929;
+    --blue: #087cff;
+    --cyan: #16c8ff;
+    --text: #ffffff;
+    --muted: #aaaaaa;
+}
+
+html[data-theme="black"] body,
+html[data-theme="black"] .app,
+html[data-theme="black"] .main,
+html[data-theme="black"] .chat-area,
+html[data-theme="black"] .chat-history-area,
+html[data-theme="black"] #profileSettingsArea {
+    background: #000000;
+    color: #ffffff;
+}
+
+html[data-theme="black"] .sidebar,
+html[data-theme="black"] .topbar {
+    background: #000000;
+    color: #ffffff;
+    border-color: #292929;
+}
+
+html[data-theme="black"] .composer {
+    background: #080808;
+    border-color: #333333;
+}
+
+html[data-theme="black"] .composer textarea {
+    color: #ffffff;
+}
+
+html[data-theme="black"] #profileSettingsArea .settings-navigation,
+html[data-theme="black"] #profileSettingsArea .settings-content {
+    background: #080808;
+    border-color: #333333;
+}
+
+html[data-theme="black"] #profileSettingsArea .settings-nav-item,
+html[data-theme="black"] #profileSettingsArea .settings-panel h3,
+html[data-theme="black"] #profileSettingsArea .settings-toggle-row strong {
+    color: #ffffff;
+}
+
+html[data-theme="black"] #profileSettingsArea .settings-panel > p,
+html[data-theme="black"] #profileSettingsArea .settings-toggle-row p {
+    color: #aaaaaa;
+}
+
+html[data-theme="black"] #profileSettingsArea .settings-field select {
+    background: #080808;
+    color: #ffffff;
+    border-color: #444444;
+}
+
+html[data-theme="black"] #profileSettingsArea .settings-field select option {
+    background: #080808;
+    color: #ffffff;
+}
+
     /* MINIMEERA LIGHT THEME */
 
 html[data-theme="light"] {
@@ -3135,6 +3204,7 @@ html[data-theme="light"] #profileSettingsArea .settings-field select option {
                         <select id="settingsTheme">
                             <option value="dark">Dark</option>
                             <option value="light">Light</option>
+                            <option value="black">Black</option>
                             <option value="system">System Default</option>
                         </select>
                     </div>
