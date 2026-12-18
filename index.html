@@ -4979,6 +4979,58 @@ document.querySelector(".edit-profile-back")
 document.querySelector(".edit-profile-cancel")
     ?.addEventListener("click", closeEditProfile);
 
+/* SAVE EDITED PROFILE */
+
+async function saveEditedProfile() {
+
+    const firebase = window.MiniMeeraFirebase;
+    const saveButton = document.querySelector(".edit-profile-save");
+
+    if (!firebase?.updateUserProfile) {
+        alert("Firebase is not ready.");
+        return;
+    }
+
+    const profileData = {
+        display_name: document.getElementById("editProfileName").value.trim(),
+        phone_number: document.getElementById("editProfilePhone").value.trim(),
+        gender: document.getElementById("editProfileGender").value,
+        date_of_birth: document.getElementById("editProfileDOB").value,
+        city: document.getElementById("editProfileCity").value.trim(),
+        state: document.getElementById("editProfileState").value.trim(),
+        country: document.getElementById("editProfileCountry").value.trim()
+    };
+
+    if (!profileData.display_name) {
+        alert("Please enter your profile name.");
+        return;
+    }
+
+    try {
+
+        saveButton.disabled = true;
+
+        await firebase.updateUserProfile(profileData);
+
+        alert("Profile updated successfully!");
+
+        closeEditProfile();
+
+    } catch (error) {
+
+        console.error("Profile update error:", error);
+
+        alert("Profile update failed: " + error.message);
+
+    } finally {
+
+        saveButton.disabled = false;
+
+    }
+}
+
+document.querySelector(".edit-profile-save")
+    ?.addEventListener("click", saveEditedProfile);
     
 </script>
 <!-- FIREBASE INTEGRATION START -->
@@ -5099,6 +5151,26 @@ async function getUserProfile() {
     return snapshot.data().profile || {};
 }
 
+    // UPDATE USER PROFILE
+async function updateUserProfile(profileData) {
+
+    const user = requireUser();
+
+    const profileRef = doc(db, "users", user.uid);
+
+    await setDoc(
+        profileRef,
+        {
+            profile: {
+                ...profileData
+            },
+            updated_at: serverTimestamp()
+        },
+        { merge: true }
+    );
+
+    return true;
+}
 
 // CREATE ACCOUNT
 async function createAccount(email, password) {
@@ -5343,6 +5415,7 @@ window.MiniMeeraFirebase = {
   getMemories,
   deleteMemory,
   getUserProfile,
+  updateUserProfile,
   onAuthStateChanged: watchAuthState
 };
 
