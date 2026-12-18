@@ -5113,6 +5113,46 @@ if (settingsNavigation) {
     });
 }
 
+/* MINIMEERA THEME SETTINGS */
+
+const themeSelector = document.getElementById("settingsTheme");
+
+function applyMiniMeeraTheme(theme) {
+    let activeTheme = theme;
+
+    if (theme === "system") {
+        activeTheme = window.matchMedia("(prefers-color-scheme: light)").matches
+            ? "light"
+            : "dark";
+    }
+
+    document.documentElement.setAttribute("data-theme", activeTheme);
+}
+
+if (themeSelector) {
+    const savedTheme = localStorage.getItem("miniMeeraTheme") || "dark";
+
+    themeSelector.value = savedTheme;
+    applyMiniMeeraTheme(savedTheme);
+
+    themeSelector.addEventListener("change", function() {
+        const selectedTheme = themeSelector.value;
+
+        localStorage.setItem("miniMeeraTheme", selectedTheme);
+        applyMiniMeeraTheme(selectedTheme);
+    });
+
+    const systemThemePreference = window.matchMedia(
+        "(prefers-color-scheme: light)"
+    );
+
+    systemThemePreference.addEventListener("change", function() {
+        if (themeSelector.value === "system") {
+            applyMiniMeeraTheme("system");
+        }
+    });
+}
+
 function updateProfileAvatar(element, photoURL, name) {
     if (!element) return;
 
