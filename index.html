@@ -4962,6 +4962,36 @@ function openProfileSettings() {
     closeSidebarOnMobile();
 }
 
+/* PROFILE SETTINGS - TAB NAVIGATION */
+
+const settingsNavigation = document.querySelector(
+    "#profileSettingsArea .settings-navigation"
+);
+
+if (settingsNavigation) {
+    settingsNavigation.addEventListener("click", function(event) {
+        const button = event.target.closest("[data-settings-tab]");
+
+        if (!button || !settingsNavigation.contains(button)) return;
+
+        const selectedTab = button.dataset.settingsTab;
+
+        settingsNavigation.querySelectorAll("[data-settings-tab]")
+            .forEach(item => {
+                item.classList.toggle("active", item === button);
+            });
+
+        document.querySelectorAll(
+            "#profileSettingsArea [data-settings-panel]"
+        ).forEach(panel => {
+            const active = panel.dataset.settingsPanel === selectedTab;
+
+            panel.hidden = !active;
+            panel.classList.toggle("active", active);
+        });
+    });
+}
+
 function updateProfileAvatar(element, photoURL, name) {
     if (!element) return;
 
