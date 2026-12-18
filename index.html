@@ -2414,6 +2414,127 @@ button {
     }
 }
 
+    /* MINIMEERA LIGHT THEME */
+
+html[data-theme="light"] {
+    color-scheme: light;
+
+    --bg: #f3f7fc;
+    --sidebar: #ffffff;
+    --panel: #ffffff;
+    --border: #d5e1ef;
+    --blue: #087cff;
+    --cyan: #009dcc;
+    --text: #172b45;
+    --muted: #647891;
+}
+
+/* MAIN LAYOUT */
+
+html[data-theme="light"] body {
+    background: var(--bg);
+    color: var(--text);
+}
+
+html[data-theme="light"] .sidebar {
+    background: #ffffff;
+    border-color: #d5e1ef;
+}
+
+html[data-theme="light"] .main {
+    background: #f3f7fc;
+}
+
+html[data-theme="light"] .topbar {
+    background: rgba(255, 255, 255, .96);
+    border-color: #d5e1ef;
+    color: #172b45;
+}
+
+html[data-theme="light"] .nav-item {
+    color: #405570;
+}
+
+html[data-theme="light"] .nav-item:hover,
+html[data-theme="light"] .nav-item.active {
+    color: #0755bd;
+    background: #e8f3ff;
+    border-color: #b8d9f5;
+}
+
+/* CHAT AREA */
+
+html[data-theme="light"] .chat-area,
+html[data-theme="light"] .chat-history-area {
+    background: #f3f7fc;
+    color: #172b45;
+}
+
+html[data-theme="light"] .message.ai {
+    color: #172b45;
+}
+
+html[data-theme="light"] .composer-area {
+    background: linear-gradient(transparent, #f3f7fc 18%);
+}
+
+html[data-theme="light"] .composer {
+    background: #ffffff;
+    border-color: #c6d8eb;
+}
+
+html[data-theme="light"] .composer textarea {
+    color: #172b45;
+}
+
+/* SETTINGS PAGE */
+
+html[data-theme="light"] #profileSettingsArea {
+    background: #f3f7fc;
+    color: #172b45;
+}
+
+html[data-theme="light"] #profileSettingsArea .settings-navigation,
+html[data-theme="light"] #profileSettingsArea .settings-content {
+    background: linear-gradient(145deg, #ffffff, #edf4fb);
+    border-color: #b8d9f5;
+}
+
+html[data-theme="light"] #profileSettingsArea .settings-nav-item {
+    color: #405570;
+}
+
+html[data-theme="light"] #profileSettingsArea .settings-nav-item:hover,
+html[data-theme="light"] #profileSettingsArea .settings-nav-item.active {
+    color: #0755bd;
+    background: #e1f0ff;
+    border-color: #7dbbe9;
+}
+
+html[data-theme="light"] #profileSettingsArea .settings-panel h3,
+html[data-theme="light"] #profileSettingsArea .settings-toggle-row strong {
+    color: #172b45;
+}
+
+html[data-theme="light"] #profileSettingsArea .settings-panel > p,
+html[data-theme="light"] #profileSettingsArea .settings-toggle-row p {
+    color: #647891;
+}
+
+html[data-theme="light"] #profileSettingsArea .settings-field label {
+    color: #176b9c;
+}
+
+html[data-theme="light"] #profileSettingsArea .settings-field select {
+    color: #172b45;
+    background: #ffffff;
+    border-color: #b8cde2;
+}
+
+html[data-theme="light"] #profileSettingsArea .settings-field select option {
+    color: #172b45;
+    background: #ffffff;
+}
     
 </style>
 </head>
