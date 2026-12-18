@@ -4918,6 +4918,34 @@ async function openProfile() {
     }
 }
 
+    /* PROFILE SETTINGS - PAGE NAVIGATION */
+
+function openProfileSettings() {
+    const chatArea = document.getElementById("chatArea");
+    const historyArea = document.getElementById("chatHistoryArea");
+    const profileArea = document.getElementById("profileArea");
+    const editArea = document.getElementById("editProfileArea");
+    const settingsArea = document.getElementById("profileSettingsArea");
+    const composer = document.querySelector(".composer-area");
+
+    if (!settingsArea) return;
+
+    if (chatArea) chatArea.style.display = "none";
+    if (historyArea) historyArea.style.display = "none";
+    if (profileArea) profileArea.style.display = "none";
+    if (editArea) editArea.style.display = "none";
+    if (composer) composer.style.display = "none";
+
+    settingsArea.style.display = "block";
+
+    const pageTitle = document.getElementById("pageTitle");
+    if (pageTitle) {
+        pageTitle.textContent = "Settings";
+    }
+
+    closeSidebarOnMobile();
+}
+
 function updateProfileAvatar(element, photoURL, name) {
     if (!element) return;
 
