@@ -4842,6 +4842,7 @@ async function openProfile() {
     const chatArea = document.getElementById("chatArea");
     const historyArea = document.getElementById("chatHistoryArea");
     const profileArea = document.getElementById("profileArea");
+    const settingsArea = document.getElementById("profileSettingsArea");
     const composer = document.querySelector(".composer-area");
 
     if (!profileArea) return;
@@ -4849,6 +4850,7 @@ async function openProfile() {
     chatArea.style.display = "none";
     historyArea.style.display = "none";
     profileArea.style.display = "block";
+    if (settingsArea) settingsArea.style.display = "none";
     composer.style.display = "none";
 
     document.getElementById("pageTitle").textContent = "My Profile";
