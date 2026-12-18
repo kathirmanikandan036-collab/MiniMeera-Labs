@@ -2105,6 +2105,308 @@ button {
     width: 0;
     height: 0;
 }
+
+
+/* =========================================
+   MINIMEERA AI - PROFILE SETTINGS DESIGN
+========================================= */
+
+#profileSettingsArea {
+    padding: 28px;
+    background:
+        radial-gradient(
+            ellipse at 75% 10%,
+            rgba(0, 124, 255, .13),
+            transparent 45%
+        ),
+        #030712;
+}
+
+#profileSettingsArea .settings-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+#profileSettingsArea .settings-header {
+    margin-bottom: 25px;
+}
+
+#profileSettingsArea .settings-header h2 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+#profileSettingsArea .settings-header p {
+    margin: 8px 0 0;
+    color: #91a8c8;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+#profileSettingsArea .settings-layout {
+    display: grid;
+    grid-template-columns: 265px minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+/* CATEGORY NAVIGATION */
+
+#profileSettingsArea .settings-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    background: linear-gradient(145deg, #0b1b32, #061326);
+    border: 1px solid #087eae;
+    border-radius: 17px;
+}
+
+#profileSettingsArea .settings-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px;
+    color: #b8cbe4;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    transition: .2s ease;
+}
+
+#profileSettingsArea .settings-nav-item > span:first-child {
+    flex: 0 0 25px;
+    color: #16c8ff;
+    font-size: 19px;
+    text-align: center;
+}
+
+#profileSettingsArea .settings-nav-item:hover,
+#profileSettingsArea .settings-nav-item.active {
+    color: #ffffff;
+    background: #102b49;
+    border-color: #087eae;
+    box-shadow: 0 0 12px rgba(22, 200, 255, .08);
+}
+
+/* SETTINGS CONTENT */
+
+#profileSettingsArea .settings-content {
+    min-width: 0;
+    min-height: 480px;
+    padding: 28px;
+    background: linear-gradient(145deg, #0b1b32, #061326);
+    border: 1px solid #087eae;
+    border-radius: 18px;
+    box-shadow: 0 0 25px rgba(0, 150, 255, .07);
+}
+
+#profileSettingsArea .settings-panel[hidden] {
+    display: none !important;
+}
+
+#profileSettingsArea .settings-panel h3 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+#profileSettingsArea .settings-panel > p {
+    margin: 8px 0 25px;
+    color: #91a8c8;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* SELECT FIELDS */
+
+#profileSettingsArea .settings-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 22px;
+}
+
+#profileSettingsArea .settings-field label {
+    color: #9bdfff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#profileSettingsArea .settings-field select {
+    width: 100%;
+    min-height: 47px;
+    padding: 12px 14px;
+    color: #ffffff;
+    background: #07172b;
+    border: 1px solid #145b83;
+    border-radius: 10px;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+#profileSettingsArea .settings-field select:focus {
+    border-color: #16c8ff;
+    box-shadow: 0 0 10px rgba(22, 200, 255, .18);
+}
+
+#profileSettingsArea .settings-field select option {
+    color: #ffffff;
+    background: #07172b;
+}
+
+/* TOGGLE ROWS */
+
+#profileSettingsArea .settings-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    min-height: 76px;
+    padding: 15px 0;
+    border-bottom: 1px solid rgba(22, 200, 255, .13);
+}
+
+#profileSettingsArea .settings-toggle-row > div {
+    min-width: 0;
+}
+
+#profileSettingsArea .settings-toggle-row strong {
+    display: block;
+    color: #ffffff;
+    font-size: 14px;
+}
+
+#profileSettingsArea .settings-toggle-row p {
+    margin: 6px 0 0;
+    color: #91a8c8;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#profileSettingsArea .settings-toggle-row input[type="checkbox"] {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    accent-color: #16c8ff;
+    cursor: pointer;
+}
+
+/* INFORMATION AND WARNING */
+
+#profileSettingsArea .settings-info {
+    margin-top: 22px;
+    padding: 15px;
+    color: #9bdfff;
+    background: rgba(8, 124, 255, .08);
+    border: 1px solid #145b83;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#profileSettingsArea .settings-warning {
+    margin: 20px 0;
+    padding: 17px;
+    color: #ffd7a3;
+    background: rgba(255, 153, 0, .08);
+    border: 1px solid rgba(255, 153, 0, .35);
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* RESET BUTTON */
+
+#profileSettingsArea #settingsResetButton {
+    min-height: 45px;
+    padding: 12px 22px;
+    color: #ffffff;
+    background: linear-gradient(120deg, #a83232, #d44848);
+    border: 1px solid #ff7777;
+    border-radius: 25px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+#profileSettingsArea #settingsResetButton:hover {
+    filter: brightness(1.15);
+    box-shadow: 0 0 14px rgba(255, 90, 90, .2);
+}
+
+/* SAVE STATUS */
+
+#profileSettingsArea .settings-save-status {
+    min-height: 20px;
+    margin-top: 20px;
+    color: #16c8ff;
+    font-size: 12px;
+}
+
+/* MOBILE AND TABLET */
+
+@media (max-width: 850px) {
+    #profileSettingsArea .settings-layout {
+        grid-template-columns: 1fr;
+    }
+
+    #profileSettingsArea .settings-navigation {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #profileSettingsArea .settings-content {
+        min-height: 400px;
+    }
+}
+
+@media (max-width: 500px) {
+    #profileSettingsArea {
+        padding: 18px 13px;
+    }
+
+    #profileSettingsArea .settings-header h2 {
+        font-size: 23px;
+    }
+
+    #profileSettingsArea .settings-header p {
+        font-size: 12px;
+    }
+
+    #profileSettingsArea .settings-navigation {
+        grid-template-columns: 1fr;
+        padding: 10px;
+    }
+
+    #profileSettingsArea .settings-nav-item {
+        min-height: 45px;
+    }
+
+    #profileSettingsArea .settings-content {
+        padding: 19px 15px;
+    }
+
+    #profileSettingsArea .settings-panel h3 {
+        font-size: 19px;
+    }
+
+    #profileSettingsArea .settings-toggle-row {
+        gap: 10px;
+    }
+}
+
     
 </style>
 </head>
