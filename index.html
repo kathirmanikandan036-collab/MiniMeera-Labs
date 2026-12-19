@@ -5014,6 +5014,11 @@ activePendingUserMessage = null;
     // Hide Chat History
     document.getElementById("chatHistoryArea").style.display = "none";
     document.getElementById("profileArea").style.display = "none";
+    const settingsArea = document.getElementById("profileSettingsArea");
+
+if (settingsArea) {
+    settingsArea.style.display = "none";
+}
 
     // Show AI Chat
     chatArea.style.display = "flex";
