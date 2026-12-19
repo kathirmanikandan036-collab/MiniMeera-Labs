@@ -5241,7 +5241,36 @@ if (themeSelector) {
 
 const fontSizeSelector = document.getElementById("settingsFontSize");
 
+const miniMeeraFontBaseSizes = new WeakMap();
+
+function updateMiniMeeraGlobalFontScale(scale) {
+    const elements = [
+        document.body,
+        ...document.body.querySelectorAll("*")
+    ];
+
+    elements.forEach(element => {
+        if (!miniMeeraFontBaseSizes.has(element)) {
+            miniMeeraFontBaseSizes.set(
+                element,
+                getComputedStyle(element).fontSize
+            );
+        }
+    });
+
+    elements.forEach(element => {
+        const baseSize = parseFloat(
+            miniMeeraFontBaseSizes.get(element)
+        );
+
+        if (Number.isFinite(baseSize)) {
+            element.style.fontSize = `${baseSize * scale}px`;
+        }
+    });
+}
+
 function applyMiniMeeraFontSize(size) {
+
     const allowedSizes = ["small", "medium", "large"];
 
     const activeSize = allowedSizes.includes(size)
@@ -5252,6 +5281,11 @@ function applyMiniMeeraFontSize(size) {
         "data-font-size",
         activeSize
     );
+        const fontScale =
+        activeSize === "small" ? 0.90 :
+        activeSize === "large" ? 1.10 : 1;
+
+    updateMiniMeeraGlobalFontScale(fontScale);
 }
 
 if (fontSizeSelector) {
