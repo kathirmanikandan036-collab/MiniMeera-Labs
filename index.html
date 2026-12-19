@@ -5237,6 +5237,38 @@ if (themeSelector) {
     });
 }
 
+    /* MINIMEERA FONT SIZE SETTINGS */
+
+const fontSizeSelector = document.getElementById("settingsFontSize");
+
+function applyMiniMeeraFontSize(size) {
+    const allowedSizes = ["small", "medium", "large"];
+
+    const activeSize = allowedSizes.includes(size)
+        ? size
+        : "medium";
+
+    document.documentElement.setAttribute(
+        "data-font-size",
+        activeSize
+    );
+}
+
+if (fontSizeSelector) {
+    const savedFontSize =
+        localStorage.getItem("miniMeeraFontSize") || "medium";
+
+    fontSizeSelector.value = savedFontSize;
+    applyMiniMeeraFontSize(savedFontSize);
+
+    fontSizeSelector.addEventListener("change", function() {
+        const selectedSize = fontSizeSelector.value;
+
+        localStorage.setItem("miniMeeraFontSize", selectedSize);
+        applyMiniMeeraFontSize(selectedSize);
+    });
+}
+
 function updateProfileAvatar(element, photoURL, name) {
     if (!element) return;
 
