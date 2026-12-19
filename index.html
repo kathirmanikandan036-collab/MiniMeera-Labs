@@ -5724,6 +5724,18 @@ activePendingUserMessage = null;
     activeAnswerNotice = null;
 
     // Show the existing AI Chat interface
+    
+const profileArea = document.getElementById("profileArea");
+const settingsArea = document.getElementById("profileSettingsArea");
+
+if (profileArea) {
+    profileArea.style.display = "none";
+}
+
+if (settingsArea) {
+    settingsArea.style.display = "none";
+}
+
     historyArea.style.display = "none";
     chatArea.style.display = "flex";
     composer.style.display = "block";
