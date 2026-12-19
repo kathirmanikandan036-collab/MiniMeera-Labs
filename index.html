@@ -4264,6 +4264,11 @@ const attachmentsToSend = [
         const formData = new FormData();
         formData.append("message", combinedMessage);
 
+        formData.append(
+    "stream",
+    String(streamingToggle?.checked ?? true)
+);
+
         pendingRequestAttachments.forEach(file => {
             formData.append("files", file, file.name);
         });
@@ -5961,6 +5966,32 @@ if (enterToSendToggle) {
         localStorage.setItem(
             "miniMeeraEnterToSend",
             String(enterToSendToggle.checked)
+        );
+
+    });
+
+}
+
+    /* STREAMING TYPING SETTINGS */
+
+const streamingToggle =
+    document.getElementById("settingsStreaming");
+
+if (streamingToggle) {
+
+    const savedStreaming =
+        localStorage.getItem("miniMeeraStreaming");
+
+    streamingToggle.checked =
+        savedStreaming === null
+            ? true
+            : savedStreaming === "true";
+
+    streamingToggle.addEventListener("change", function() {
+
+        localStorage.setItem(
+            "miniMeeraStreaming",
+            String(streamingToggle.checked)
         );
 
     });
