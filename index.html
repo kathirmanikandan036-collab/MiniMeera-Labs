@@ -5206,6 +5206,37 @@ if (settingsNavigation) {
     });
 }
 
+        /* MINIMEERA INTERFACE LANGUAGE SETTINGS */
+
+const uiLanguageSelector = document.getElementById("settingsUILanguage");
+
+function applyMiniMeeraLanguage(language) {
+    const supportedLanguages = ["ta", "en", "tanglish"];
+
+    const activeLanguage = supportedLanguages.includes(language)
+        ? language
+        : "ta";
+
+    document.documentElement.setAttribute(
+        "lang",
+        activeLanguage === "tanglish" ? "en" : activeLanguage
+    );
+
+    localStorage.setItem("miniMeeraLanguage", activeLanguage);
+}
+
+if (uiLanguageSelector) {
+    const savedLanguage =
+        localStorage.getItem("miniMeeraLanguage") || "ta";
+
+    uiLanguageSelector.value = savedLanguage;
+    applyMiniMeeraLanguage(savedLanguage);
+
+    uiLanguageSelector.addEventListener("change", function() {
+        applyMiniMeeraLanguage(uiLanguageSelector.value);
+    });
+}
+
 /* MINIMEERA THEME SETTINGS */
 
 const themeSelector = document.getElementById("settingsTheme");
