@@ -3232,6 +3232,14 @@ html[data-font-size="large"] {
                         </select>
                     </div>
 
+                    <div class="settings-toggle-row">
+    <div>
+        <strong>Chat Only Font Size</strong>
+        <p>Apply font size changes only to chat.</p>
+    </div>
+    <input type="checkbox" id="settingsChatOnlyFontSize">
+</div>
+
                 </section>
 
                 <!-- CHAT & INPUT -->
@@ -5237,35 +5245,59 @@ if (themeSelector) {
     });
 }
 
-    /* MINIMEERA FONT SIZE SETTINGS */
+/* MINIMEERA FONT SIZE SETTINGS */
 
 const fontSizeSelector = document.getElementById("settingsFontSize");
+const chatOnlyFontSizeToggle = document.getElementById("settingsChatOnlyFontSize");
 
 const miniMeeraFontBaseSizes = new WeakMap();
 
 function updateMiniMeeraGlobalFontScale(scale) {
+
     const elements = [
         document.body,
         ...document.body.querySelectorAll("*")
     ];
 
     elements.forEach(element => {
+
         if (!miniMeeraFontBaseSizes.has(element)) {
-            miniMeeraFontBaseSizes.set(
-                element,
-                getComputedStyle(element).fontSize
-            );
+
+            const currentSize = getComputedStyle(element).fontSize;
+            const parent = element.parentElement;
+
+            const parentSize = parent
+                ? getComputedStyle(parent).fontSize
+                : null;
+
+            const baseSize =
+                parent && currentSize === parentSize &&
+                miniMeeraFontBaseSizes.has(parent)
+                    ? miniMeeraFontBaseSizes.get(parent)
+                    : currentSize;
+
+            miniMeeraFontBaseSizes.set(element, baseSize);
         }
     });
 
+    const chatOnly = chatOnlyFontSizeToggle?.checked === true;
+
     elements.forEach(element => {
+
         const baseSize = parseFloat(
             miniMeeraFontBaseSizes.get(element)
         );
 
-        if (Number.isFinite(baseSize)) {
-            element.style.fontSize = `${baseSize * scale}px`;
-        }
+        if (!Number.isFinite(baseSize)) return;
+
+        const isChatElement = Boolean(
+            element.closest("#chatArea, .composer-area")
+        );
+
+        const shouldScale = !chatOnly || isChatElement;
+
+        element.style.fontSize =
+            `${baseSize * (shouldScale ? scale : 1)}px`;
     });
 }
 
@@ -5281,7 +5313,8 @@ function applyMiniMeeraFontSize(size) {
         "data-font-size",
         activeSize
     );
-        const fontScale =
+
+    const fontScale =
         activeSize === "small" ? 0.90 :
         activeSize === "large" ? 1.10 : 1;
 
@@ -5289,19 +5322,56 @@ function applyMiniMeeraFontSize(size) {
 }
 
 if (fontSizeSelector) {
+
     const savedFontSize =
         localStorage.getItem("miniMeeraFontSize") || "medium";
 
     fontSizeSelector.value = savedFontSize;
-    applyMiniMeeraFontSize(savedFontSize);
+}
+
+if (chatOnlyFontSizeToggle) {
+
+    chatOnlyFontSizeToggle.checked =
+        localStorage.getItem("miniMeeraChatOnlyFontSize") === "true";
+
+    chatOnlyFontSizeToggle.addEventListener("change", function() {
+
+        localStorage.setItem(
+            "miniMeeraChatOnlyFontSize",
+            chatOnlyFontSizeToggle.checked
+        );
+
+        applyMiniMeeraFontSize(fontSizeSelector?.value || "medium");
+    });
+}
+
+if (fontSizeSelector) {
+
+    applyMiniMeeraFontSize(fontSizeSelector.value);
 
     fontSizeSelector.addEventListener("change", function() {
+
         const selectedSize = fontSizeSelector.value;
 
         localStorage.setItem("miniMeeraFontSize", selectedSize);
+
         applyMiniMeeraFontSize(selectedSize);
     });
 }
+
+/* APPLY FONT SIZE TO NEW CHAT CONTENT */
+
+const miniMeeraFontObserver = new MutationObserver(() => {
+
+    const activeSize = fontSizeSelector?.value || "medium";
+
+    applyMiniMeeraFontSize(activeSize);
+});
+
+miniMeeraFontObserver.observe(document.body, {
+    childList: true,
+    subtree: true
+});
 
 function updateProfileAvatar(element, photoURL, name) {
     if (!element) return;
