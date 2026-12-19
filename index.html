@@ -5427,6 +5427,12 @@ function updateProfileAvatar(element, photoURL, name) {
 
 
 async function selectSection(button, section) {
+        // Hide Settings when navigating to another section
+    const settingsArea = document.getElementById("profileSettingsArea");
+
+    if (settingsArea) {
+        settingsArea.style.display = "none";
+    }
 
     // CHAT HISTORY - SIDEBAR EXPAND / COLLAPSE
     if (section === "Chat History") {
