@@ -5921,13 +5921,36 @@ promptBox.addEventListener("input", function() {
 
 });
 
+/* ENTER TO SEND SETTINGS */
+
+const enterToSendToggle =
+    document.getElementById("settingsEnterToSend");
+
+if (enterToSendToggle) {
+
+    enterToSendToggle.checked =
+        localStorage.getItem("miniMeeraEnterToSend") === "true";
+
+    enterToSendToggle.addEventListener("change", function() {
+
+        localStorage.setItem(
+            "miniMeeraEnterToSend",
+            String(enterToSendToggle.checked)
+        );
+
+    });
+
+}
+
 /* ENTER TO SEND */
 
 promptBox.addEventListener("keydown", function(event) {
 
     if (
         event.key === "Enter" &&
-        !event.shiftKey
+        !event.shiftKey &&
+        !event.isComposing &&
+        enterToSendToggle?.checked
     ) {
 
         event.preventDefault();
