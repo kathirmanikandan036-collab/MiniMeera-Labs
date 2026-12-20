@@ -4639,19 +4639,19 @@ function speakAssistantResponse(responseText) {
 
     activeSpeechUtterance = speech;
 
-    speech.lang = "ta-IN";
-    speech.rate = 1;
-    speech.pitch = 1;
+speech.lang = "ta-IN";
+speech.rate = 1;
+speech.pitch = 1;
 
-    const voices = window.speechSynthesis.getVoices();
+const voices = window.speechSynthesis.getVoices();
 
-    const tamilVoice = voices.find(voice =>
-        /^ta[-_]/i.test(voice.lang)
-    );
+const tamilVoice = voices.find(voice =>
+    /^ta[-_]/i.test(voice.lang)
+);
 
-    if (tamilVoice) {
-        speech.voice = tamilVoice;
-    }
+if (tamilVoice) {
+    speech.voice = tamilVoice;
+}
 
      speech.onboundary = function (event) {
     if (currentGeneration !== speechGeneration) return;
