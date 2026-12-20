@@ -3297,12 +3297,30 @@ html[data-font-size="large"] {
                     <h3>Voice, Mic & Live</h3>
                     <p>Manage voice interaction preferences.</p>
 
-                    <div class="settings-field">
-                        <label for="settingsVoice">Voice Output</label>
-                        <select id="settingsVoice">
-                            <option value="default">Default Voice</option>
-                        </select>
-                    </div>
+                   
+<div class="settings-field">
+    <label for="settingsVoice">Voice Output</label>
+    <select id="settingsVoice">
+        <option value="auto">Auto Select</option>
+        <option value="default">Default Voice</option>
+        <option value="manual">Choose Available Voice</option>
+    </select>
+</div>
+
+<div class="settings-field" id="availableVoiceField" hidden>
+    <label for="settingsAvailableVoice">Available Voices</label>
+    <select id="settingsAvailableVoice">
+        <option value="">Loading available voices...</option>
+    </select>
+</div>
+
+<div class="settings-field" id="voicePreviewField" hidden>
+    <button type="button" id="settingsVoicePreview">
+        ▶ Voice Preview
+    </button>
+    <span id="voicePreviewStatus" aria-live="polite"></span>
+</div>
+
 
                     <div class="settings-field">
                         <label for="settingsVoiceSpeed">Voice Speed</label>
@@ -5349,6 +5367,217 @@ if (settingsNavigation) {
         });
     });
 }
+    
+/* MINIMEERA VOICE OUTPUT SETTINGS */
+
+const miniMeeraVoiceMode = document.getElementById("settingsVoice");
+const miniMeeraAvailableVoice = document.getElementById("settingsAvailableVoice");
+const miniMeeraAvailableVoiceField = document.getElementById("availableVoiceField");
+const miniMeeraVoicePreviewField = document.getElementById("voicePreviewField");
+const miniMeeraVoicePreviewButton = document.getElementById("settingsVoicePreview");
+const miniMeeraVoicePreviewStatus = document.getElementById("voicePreviewStatus");
+
+let miniMeeraAvailableVoices = [];
+
+function getMiniMeeraSavedVoiceSettings() {
+    return {
+        mode: localStorage.getItem("miniMeeraVoiceMode") || "auto",
+        voiceURI: localStorage.getItem("miniMeeraSelectedVoice") || ""
+    };
+}
+
+function saveMiniMeeraVoiceSettings() {
+    if (!miniMeeraVoiceMode) return;
+
+    localStorage.setItem(
+        "miniMeeraVoiceMode",
+        miniMeeraVoiceMode.value
+    );
+
+    if (miniMeeraAvailableVoice) {
+        localStorage.setItem(
+            "miniMeeraSelectedVoice",
+            miniMeeraAvailableVoice.value
+        );
+    }
+}
+
+function updateMiniMeeraVoiceFields() {
+    if (!miniMeeraVoiceMode) return;
+
+    const manualSelected = miniMeeraVoiceMode.value === "manual";
+
+    if (miniMeeraAvailableVoiceField) {
+        miniMeeraAvailableVoiceField.hidden = !manualSelected;
+    }
+
+    if (miniMeeraVoicePreviewField) {
+        miniMeeraVoicePreviewField.hidden = false;
+    }
+}
+
+function loadMiniMeeraAvailableVoices() {
+    if (!("speechSynthesis" in window)) {
+        if (miniMeeraAvailableVoice) {
+            miniMeeraAvailableVoice.innerHTML =
+                '<option value="">Voice not supported on this device</option>';
+        }
+        return;
+    }
+
+    miniMeeraAvailableVoices = window.speechSynthesis.getVoices();
+
+    if (!miniMeeraAvailableVoice) return;
+
+    const savedVoiceURI =
+        localStorage.getItem("miniMeeraSelectedVoice") || "";
+
+    miniMeeraAvailableVoice.replaceChildren();
+
+    if (miniMeeraAvailableVoices.length === 0) {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "No voices available";
+        miniMeeraAvailableVoice.appendChild(option);
+        return;
+    }
+
+    miniMeeraAvailableVoices.forEach((voice, index) => {
+        const option = document.createElement("option");
+
+        option.value = voice.voiceURI || String(index);
+        option.textContent = `${voice.name} (${voice.lang})`;
+
+        miniMeeraAvailableVoice.appendChild(option);
+    });
+
+    const savedVoiceExists = miniMeeraAvailableVoices.some(
+        (voice, index) =>
+            (voice.voiceURI || String(index)) === savedVoiceURI
+    );
+
+    if (savedVoiceExists) {
+        miniMeeraAvailableVoice.value = savedVoiceURI;
+    } else {
+        miniMeeraAvailableVoice.selectedIndex = 0;
+    }
+}
+
+function getMiniMeeraPreviewVoice() {
+    if (!miniMeeraVoiceMode || !("speechSynthesis" in window)) {
+        return null;
+    }
+
+    const mode = miniMeeraVoiceMode.value;
+
+    if (mode === "manual") {
+        return miniMeeraAvailableVoices.find((voice, index) =>
+            (voice.voiceURI || String(index)) ===
+            miniMeeraAvailableVoice?.value
+        ) || null;
+    }
+
+    if (mode === "default") {
+        return null;
+    }
+
+    const tamilVoice = miniMeeraAvailableVoices.find(voice =>
+        /^ta[-_]/i.test(voice.lang)
+    );
+
+    return tamilVoice || null;
+}
+
+if (miniMeeraVoiceMode) {
+    const savedSettings = getMiniMeeraSavedVoiceSettings();
+
+    miniMeeraVoiceMode.value = savedSettings.mode;
+
+    if (!["auto", "default", "manual"].includes(miniMeeraVoiceMode.value)) {
+        miniMeeraVoiceMode.value = "auto";
+    }
+
+    miniMeeraVoiceMode.addEventListener("change", function() {
+        updateMiniMeeraVoiceFields();
+        saveMiniMeeraVoiceSettings();
+    });
+}
+
+if (miniMeeraAvailableVoice) {
+    miniMeeraAvailableVoice.addEventListener("change", function() {
+        saveMiniMeeraVoiceSettings();
+    });
+}
+
+if ("speechSynthesis" in window) {
+    loadMiniMeeraAvailableVoices();
+
+    window.speechSynthesis.addEventListener(
+        "voiceschanged",
+        loadMiniMeeraAvailableVoices
+    );
+}
+
+updateMiniMeeraVoiceFields();
+
+if (miniMeeraVoicePreviewButton) {
+    miniMeeraVoicePreviewButton.addEventListener("click", function() {
+        if (!("speechSynthesis" in window)) {
+            if (miniMeeraVoicePreviewStatus) {
+                miniMeeraVoicePreviewStatus.textContent =
+                    "Voice playback is not supported.";
+            }
+            return;
+        }
+
+        const previewVoice = getMiniMeeraPreviewVoice();
+
+        if (
+            miniMeeraVoiceMode?.value === "manual" &&
+            !previewVoice
+        ) {
+            if (miniMeeraVoicePreviewStatus) {
+                miniMeeraVoicePreviewStatus.textContent =
+                    "Please select an available voice.";
+            }
+            return;
+        }
+
+        window.speechSynthesis.cancel();
+
+        const preview = new SpeechSynthesisUtterance(
+            "வணக்கம்! Hello! Welcome to MiniMeera."
+        );
+
+        if (previewVoice) {
+            preview.voice = previewVoice;
+            preview.lang = previewVoice.lang;
+        }
+
+        preview.rate = 1;
+        preview.pitch = 1;
+
+        if (miniMeeraVoicePreviewStatus) {
+            miniMeeraVoicePreviewStatus.textContent = "Playing preview...";
+        }
+
+        preview.onend = function() {
+            if (miniMeeraVoicePreviewStatus) {
+                miniMeeraVoicePreviewStatus.textContent = "Preview completed.";
+            }
+        };
+
+        preview.onerror = function() {
+            if (miniMeeraVoicePreviewStatus) {
+                miniMeeraVoicePreviewStatus.textContent =
+                    "Unable to play this voice.";
+            }
+        };
+
+        window.speechSynthesis.speak(preview);
+    });
+}
+
 
         /* MINIMEERA INTERFACE LANGUAGE SETTINGS */
 
