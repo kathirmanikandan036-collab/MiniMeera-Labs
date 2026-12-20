@@ -5975,12 +5975,12 @@ if (settingsArea) {
                         attachmentGroup.appendChild(imageStack);
                         messages.appendChild(attachmentGroup);
                     } else {
-                        addMessage(content, "user");
+                       addMessage(content, "user", savedMessage.createdAt);
                     }
 
                 } else {
 
-                    addMessage(content, "user");
+                   addMessage(content, "user", savedMessage.createdAt);
 
                 }
 
