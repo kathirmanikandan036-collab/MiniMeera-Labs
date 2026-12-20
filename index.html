@@ -4673,7 +4673,7 @@ function speakAssistantResponse(responseText) {
     activeSpeechUtterance = speech;
 
 speech.lang = "ta-IN";
-speech.rate = 1;
+speech.rate = getMiniMeeraVoiceSpeed();
 speech.pitch = 1;
 
 const voices = window.speechSynthesis.getVoices();
@@ -5411,6 +5411,36 @@ const miniMeeraVoicePreviewButton = document.getElementById("settingsVoicePrevie
 const miniMeeraVoicePreviewStatus = document.getElementById("voicePreviewStatus");
 
 let miniMeeraAvailableVoices = [];
+
+    const miniMeeraVoiceSpeed =
+    document.getElementById("settingsVoiceSpeed");
+
+const MINI_MEERA_VOICE_SPEED_KEY = "miniMeeraVoiceSpeed";
+
+function getMiniMeeraVoiceSpeed() {
+    const savedSpeed = localStorage.getItem(
+        MINI_MEERA_VOICE_SPEED_KEY
+    );
+
+    const allowedSpeeds = ["0.75", "1", "1.25", "1.5"];
+
+    return allowedSpeeds.includes(savedSpeed)
+        ? Number(savedSpeed)
+        : 1;
+}
+
+if (miniMeeraVoiceSpeed) {
+    const savedSpeed = getMiniMeeraVoiceSpeed();
+
+    miniMeeraVoiceSpeed.value = String(savedSpeed);
+
+    miniMeeraVoiceSpeed.addEventListener("change", function() {
+        localStorage.setItem(
+            MINI_MEERA_VOICE_SPEED_KEY,
+            miniMeeraVoiceSpeed.value
+        );
+    });
+}
 
 function getMiniMeeraSavedVoiceSettings() {
     return {
