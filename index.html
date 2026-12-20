@@ -4492,6 +4492,43 @@ if (requestUser && requestFirebaseChatId) {
     }
 });
 
+/* MESSAGE TIMESTAMP HELPER */
+
+function addMessageTimestamp(container, timestamp) {
+
+    if (!container) return;
+
+    if (!timestampsToggle?.checked) return;
+
+    if (timestamp == null) return;
+
+    let date;
+
+    if (typeof timestamp.toDate === "function") {
+        date = timestamp.toDate();
+    } else if (timestamp instanceof Date) {
+        date = timestamp;
+    } else {
+        date = new Date(timestamp);
+    }
+
+    if (Number.isNaN(date.getTime())) return;
+
+    const timeElement = document.createElement("span");
+
+    timeElement.className = "message-timestamp";
+
+    timeElement.textContent = date.toLocaleTimeString(
+        "en-IN",
+        {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true
+        }
+    );
+
+    container.appendChild(timeElement);
+}
     
 /* ADD MESSAGE */
 
