@@ -4762,7 +4762,7 @@ speech.onresume = function () {
     isAssistantSpeechPaused = false;
 
     speech.lang = "ta-IN";
-    speech.rate = 1;
+    speech.rate = getMiniMeeraVoiceSpeed();
     speech.pitch = 1;
 
     const voices = synth.getVoices();
