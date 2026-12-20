@@ -6079,6 +6079,32 @@ if (streamingToggle) {
 
 }
 
+    /* MESSAGE TIMESTAMPS SETTINGS */
+
+const timestampsToggle =
+    document.getElementById("settingsTimestamps");
+
+if (timestampsToggle) {
+
+    const savedTimestamps =
+        localStorage.getItem("miniMeeraTimestamps");
+
+    timestampsToggle.checked =
+        savedTimestamps === null
+            ? true
+            : savedTimestamps === "true";
+
+    timestampsToggle.addEventListener("change", function() {
+
+        localStorage.setItem(
+            "miniMeeraTimestamps",
+            String(timestampsToggle.checked)
+        );
+
+    });
+
+}
+
 /* ENTER TO SEND */
 
 promptBox.addEventListener("keydown", function(event) {
