@@ -4532,13 +4532,15 @@ function addMessageTimestamp(container, timestamp) {
     
 /* ADD MESSAGE */
 
-function addMessage(text, role) {
+function addMessage(text, role, timestamp) {
 
     const message = document.createElement("div");
 
     message.className = "message " + role;
 
     message.textContent = text;
+
+    addMessageTimestamp(message, timestamp);
 
     messages.appendChild(message);
 
