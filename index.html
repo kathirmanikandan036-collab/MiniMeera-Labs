@@ -2284,6 +2284,39 @@ button {
     background: #07172b;
 }
 
+    /* MINIMEERA VOICE PREVIEW BUTTON */
+
+#profileSettingsArea #settingsVoicePreview {
+    width: min(100%, 420px);
+    min-height: 54px;
+    align-self: center;
+    margin-top: 4px;
+    padding: 12px 28px;
+    color: #ffffff;
+    background: linear-gradient(135deg, #087fe8, #063b82, #071b45);
+    border: 2px solid #16dfff;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    box-shadow: 0 0 10px rgba(22, 223, 255, 0.35),
+                0 0 22px rgba(0, 140, 255, 0.20);
+    transition: background 0.25s ease,
+                box-shadow 0.25s ease,
+                transform 0.25s ease;
+}
+
+#profileSettingsArea #settingsVoicePreview:hover {
+    background: linear-gradient(135deg, #109cff, #0756ad, #09275c);
+    box-shadow: 0 0 14px rgba(22, 223, 255, 0.65),
+                0 0 28px rgba(0, 140, 255, 0.35);
+    transform: translateY(-2px);
+}
+
+#profileSettingsArea #settingsVoicePreview:active {
+    transform: scale(0.98);
+}
+
 /* TOGGLE ROWS */
 
 #profileSettingsArea .settings-toggle-row {
