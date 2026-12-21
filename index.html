@@ -5443,6 +5443,45 @@ if (settingsNavigation) {
     });
 }
     
+/* MINIMEERA NOTIFICATION & SOUND SETTINGS */
+
+const miniMeeraSoundSettings = [
+    {
+        id: "settingsChatSounds",
+        key: "miniMeeraChatSounds",
+        defaultValue: false
+    },
+    {
+        id: "settingsNotificationSounds",
+        key: "miniMeeraNotificationSounds",
+        defaultValue: false
+    },
+    {
+        id: "settingsUpdateAlerts",
+        key: "miniMeeraUpdateAlerts",
+        defaultValue: true
+    }
+];
+
+miniMeeraSoundSettings.forEach(function(setting) {
+    const checkbox = document.getElementById(setting.id);
+
+    if (!checkbox) return;
+
+    const savedValue = localStorage.getItem(setting.key);
+
+    checkbox.checked = savedValue === null
+        ? setting.defaultValue
+        : savedValue === "true";
+
+    checkbox.addEventListener("change", function() {
+        localStorage.setItem(
+            setting.key,
+            String(checkbox.checked)
+        );
+    });
+});
+    
 /* MINIMEERA VOICE OUTPUT SETTINGS */
 
 const miniMeeraVoiceMode = document.getElementById("settingsVoice");
