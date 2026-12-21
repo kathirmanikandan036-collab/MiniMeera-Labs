@@ -4022,11 +4022,19 @@ if (SpeechRecognition) {
             }
         }
     };
+   
+micButton.addEventListener("click", function () {
 
-    micButton.addEventListener("click", function () {
-        if (isListening) {
-            return;
-        }
+    // Microphone Access permission check
+    if (!micAccessToggle || !micAccessToggle.checked) {
+        micStatus.textContent =
+            "மைக்ரோஃபோன் அணைக்கப்பட்டுள்ளது. Settings-ல் Microphone Access-ஐ ON செய்.";
+        return;
+    }
+
+    if (isListening) {
+        return;
+    }
 
         shouldSendVoiceText = false;
         voiceErrorMessage = "";
