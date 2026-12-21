@@ -3804,6 +3804,24 @@ let selectedAttachments = [];
 const micButton = document.getElementById("micButton");
 const voiceStopButton = document.getElementById("voiceStopButton");
 const micStatus = document.getElementById("micStatus");
+
+const micAccessToggle =
+    document.getElementById("settingsMicEnabled");
+
+const MINI_MEERA_MIC_ACCESS_KEY = "miniMeeraMicAccess";
+
+if (micAccessToggle) {
+    micAccessToggle.checked =
+        localStorage.getItem(MINI_MEERA_MIC_ACCESS_KEY) === "true";
+
+    micAccessToggle.addEventListener("change", function () {
+        localStorage.setItem(
+            MINI_MEERA_MIC_ACCESS_KEY,
+            String(micAccessToggle.checked)
+        );
+    });
+}
+   
 const floatingSpeechButton = document.getElementById("floatingSpeechButton");
     
 let activeSpeechUtterance = null;
