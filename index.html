@@ -4066,6 +4066,22 @@ micButton.addEventListener("click", function () {
             "இந்த உலாவியில் குரல் உள்ளீடு ஆதரிக்கப்படவில்லை.";
     });
 }
+
+/* STOP MICROPHONE WHEN ACCESS IS TURNED OFF */
+
+if (micAccessToggle) {
+    micAccessToggle.addEventListener("change", function () {
+
+        if (!micAccessToggle.checked && recognition && isListening) {
+            shouldSendVoiceText = false;
+            voiceErrorMessage = "மைக்ரோஃபோன் அணைக்கப்பட்டது.";
+
+            recognition.stop();
+        }
+
+    });
+}
+    
 /* PLUS BUTTON ATTACHMENT HANDLERS */
 
 attachButton.addEventListener("click", function () {
