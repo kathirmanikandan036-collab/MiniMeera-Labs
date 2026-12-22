@@ -4387,6 +4387,11 @@ const attachmentsToSend = [
         const formData = new FormData();
         formData.append("message", combinedMessage);
 
+                formData.append(
+            "responseLanguage",
+            localStorage.getItem("miniMeeraResponseLanguage") || "auto"
+        );
+
         formData.append(
     "stream",
     String(streamingToggle?.checked ?? true)
