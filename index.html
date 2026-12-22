@@ -5740,7 +5740,6 @@ if (miniMeeraVoicePreviewButton) {
     });
 }
 
-
         /* MINIMEERA INTERFACE LANGUAGE SETTINGS */
 
 const uiLanguageSelector = document.getElementById("settingsUILanguage");
@@ -5769,6 +5768,25 @@ if (uiLanguageSelector) {
 
     uiLanguageSelector.addEventListener("change", function() {
         applyMiniMeeraLanguage(uiLanguageSelector.value);
+    });
+}
+
+    /* MINIMEERA RESPONSE LANGUAGE SETTINGS */
+
+const responseLanguageSelector =
+    document.getElementById("settingsResponseLanguage");
+
+if (responseLanguageSelector) {
+    const savedResponseLanguage =
+        localStorage.getItem("miniMeeraResponseLanguage") || "auto";
+
+    responseLanguageSelector.value = savedResponseLanguage;
+
+    responseLanguageSelector.addEventListener("change", function() {
+        localStorage.setItem(
+            "miniMeeraResponseLanguage",
+            responseLanguageSelector.value
+        );
     });
 }
 
