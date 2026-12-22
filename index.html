@@ -4034,12 +4034,20 @@ if (SpeechRecognition) {
    
 micButton.addEventListener("click", function () {
 
-    // Microphone Access permission check
-    if (!micAccessToggle || !micAccessToggle.checked) {
-        micStatus.textContent =
-            "மைக்ரோஃபோன் அணைக்கப்பட்டுள்ளது. Settings-ல் Microphone Access-ஐ ON செய்.";
-        return;
+  // Microphone Access permission check
+if (!micAccessToggle || !micAccessToggle.checked) {
+    const allowMicButton =
+        document.getElementById("allowMicrophoneButton");
+
+    if (allowMicButton) {
+        allowMicButton.style.display = "block";
     }
+
+    micStatus.textContent =
+        "குரல் உள்ளீட்டைப் பயன்படுத்த Microphone Access அனுமதி தேவை.";
+
+    return;
+}
 
     if (isListening) {
         return;
