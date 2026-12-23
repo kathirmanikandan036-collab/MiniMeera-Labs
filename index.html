@@ -2102,39 +2102,24 @@ button {
     display: none;
 }
 
-/* THREE-DOT MENU */
 
-.history-menu-wrap {
+/* CHAT HISTORY - LONG PRESS OPTIONS MENU */
+
+.history-item {
     position: relative;
-    flex: 0 0 auto;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
-.history-menu-toggle {
-    display: grid;
-    place-items: center;
-    width: 38px;
-    height: 38px;
-    padding: 0;
-
-    color: #c4d1e7;
-    background: #102747;
-    border: 1px solid #245080;
-    border-radius: 9px;
-
-    font-size: 22px;
-    cursor: pointer;
-}
-
-.history-menu-toggle:hover {
-    color: #ffffff;
-    background: #173c68;
-    border-color: #16c8ff;
+.history-open-button:focus-visible {
+    outline: 2px solid #16c8ff;
+    outline-offset: 3px;
 }
 
 .history-menu {
     position: absolute;
     top: calc(100% + 7px);
-    right: 0;
+    right: 8px;
     z-index: 50;
 
     display: flex;
@@ -2174,6 +2159,7 @@ button {
 .history-menu button.delete-chat {
     color: #ff8585;
 }
+
 
 /* HIDE FEATURES RESERVED FOR FUTURE RELEASE */
 
@@ -6322,29 +6308,49 @@ async function renderFirebaseChatHistory() {
 
             openButton.append(title, date);
 
+            // Long press state
+            let longPressTimer = null;
+            let longPressTriggered = false;
+
+            // Open conversation on normal click
             openButton.addEventListener("click", async () => {
+                if (longPressTriggered) {
+                    longPressTriggered = false;
+                    return;
+                }
+
                 await openFirebaseSavedChat(chat.id, chat.title);
             });
 
-            // Three-dot menu wrapper
-            const menuWrap = document.createElement("div");
-            menuWrap.className = "history-menu-wrap";
-
-            // Three-dot toggle button
-            const menuToggle = document.createElement("button");
-            menuToggle.type = "button";
-            menuToggle.className = "history-menu-toggle";
-            menuToggle.textContent = "⋮";
-            menuToggle.setAttribute("aria-label", "Conversation options");
-
-            // Menu
+            // Conversation options menu
             const menu = document.createElement("div");
             menu.className = "history-menu";
             menu.hidden = true;
 
-            menuToggle.addEventListener("click", event => {
-                event.stopPropagation();
-                menu.hidden = !menu.hidden;
+            // Mobile: open menu after 1-second long press
+            item.addEventListener("pointerdown", event => {
+                if (event.button !== 0) return;
+
+                longPressTriggered = false;
+
+                longPressTimer = setTimeout(() => {
+                    longPressTriggered = true;
+                    menu.hidden = false;
+                }, 1000);
+            });
+
+            item.addEventListener("pointerup", () => {
+                clearTimeout(longPressTimer);
+            });
+
+            item.addEventListener("pointercancel", () => {
+                clearTimeout(longPressTimer);
+            });
+
+            // Desktop: open menu on right-click
+            item.addEventListener("contextmenu", event => {
+                event.preventDefault();
+                menu.hidden = false;
             });
 
             // Rename
