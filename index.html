@@ -6263,7 +6263,6 @@ async function selectSection(button, section) {
     alert(section + " is not connected yet.");
 }
  
-/* FIREBASE CHAT HISTORY */
 
 async function renderFirebaseChatHistory() {
     const historyArea = document.getElementById("chatHistoryArea");
@@ -6291,15 +6290,25 @@ async function renderFirebaseChatHistory() {
 
         historyList.replaceChildren();
 
-        if (!chats || chats.length === 0) {
+        const activeChats = (chats || []).filter(
+            chat => chat.archived !== true
+        );
+
+        if (activeChats.length === 0) {
             historyList.textContent = "No previous conversations found.";
             return;
         }
 
-        chats.forEach(chat => {
-            const item = document.createElement("button");
-            item.type = "button";
+        activeChats.forEach(chat => {
+
+            // Conversation wrapper
+            const item = document.createElement("div");
             item.className = "history-item";
+
+            // Open conversation button
+            const openButton = document.createElement("button");
+            openButton.type = "button";
+            openButton.className = "history-open-button";
 
             const title = document.createElement("strong");
             title.textContent = chat.title || "New Conversation";
@@ -6311,11 +6320,133 @@ async function renderFirebaseChatHistory() {
                 ? updatedAt.toDate().toLocaleString()
                 : "";
 
-            item.append(title, date);
+            openButton.append(title, date);
 
-            item.addEventListener("click", async () => {
+            openButton.addEventListener("click", async () => {
                 await openFirebaseSavedChat(chat.id, chat.title);
             });
+
+            // Three-dot menu wrapper
+            const menuWrap = document.createElement("div");
+            menuWrap.className = "history-menu-wrap";
+
+            // Three-dot toggle button
+            const menuToggle = document.createElement("button");
+            menuToggle.type = "button";
+            menuToggle.className = "history-menu-toggle";
+            menuToggle.textContent = "⋮";
+            menuToggle.setAttribute("aria-label", "Conversation options");
+
+            // Menu
+            const menu = document.createElement("div");
+            menu.className = "history-menu";
+            menu.hidden = true;
+
+            menuToggle.addEventListener("click", event => {
+                event.stopPropagation();
+                menu.hidden = !menu.hidden;
+            });
+
+            // Rename
+            const renameButton = document.createElement("button");
+            renameButton.type = "button";
+            renameButton.textContent = "Rename";
+
+            renameButton.addEventListener("click", async event => {
+                event.stopPropagation();
+                menu.hidden = true;
+
+                const newTitle = prompt(
+                    "Enter a new conversation name:",
+                    chat.title || "New Conversation"
+                );
+
+                if (newTitle === null) return;
+
+                const cleanTitle = newTitle.trim();
+
+                if (!cleanTitle) {
+                    alert("Conversation name cannot be empty.");
+                    return;
+                }
+
+                try {
+                    await firebase.updateChat(chat.id, {
+                        title: cleanTitle
+                    });
+
+                    await renderFirebaseChatHistory();
+
+                } catch (error) {
+                    console.error("Rename Chat Error:", error);
+                    alert("Unable to rename this conversation.");
+                }
+            });
+
+            // Archive
+            const archiveButton = document.createElement("button");
+            archiveButton.type = "button";
+            archiveButton.textContent = "Archive";
+
+            archiveButton.addEventListener("click", async event => {
+                event.stopPropagation();
+                menu.hidden = true;
+
+                const confirmed = confirm(
+                    "Archive this conversation?"
+                );
+
+                if (!confirmed) return;
+
+                try {
+                    await firebase.updateChat(chat.id, {
+                        archived: true
+                    });
+
+                    await renderFirebaseChatHistory();
+
+                } catch (error) {
+                    console.error("Archive Chat Error:", error);
+                    alert("Unable to archive this conversation.");
+                }
+            });
+
+            // Delete
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.className = "delete-chat";
+            deleteButton.textContent = "Delete";
+
+            deleteButton.addEventListener("click", async event => {
+                event.stopPropagation();
+                menu.hidden = true;
+
+                const confirmed = confirm(
+                    "Are you sure you want to permanently delete this conversation and its messages?"
+                );
+
+                if (!confirmed) return;
+
+                try {
+                    await firebase.deleteChat(chat.id);
+
+                    await renderFirebaseChatHistory();
+
+                } catch (error) {
+                    console.error("Delete Chat Error:", error);
+                    alert("Unable to delete this conversation.");
+                }
+            });
+
+            menu.append(
+                renameButton,
+                archiveButton,
+                deleteButton
+            );
+
+            menuWrap.append(menuToggle, menu);
+
+            item.append(openButton, menuWrap);
 
             historyList.appendChild(item);
         });
@@ -6326,7 +6457,6 @@ async function renderFirebaseChatHistory() {
             "Unable to load chat history. Please try again.";
     }
 }
-
 
 /* OPEN SAVED CONVERSATION */
 
