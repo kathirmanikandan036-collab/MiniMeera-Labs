@@ -2029,14 +2029,13 @@ button {
 }
 
 .history-item {
-    appearance: none;
-    -webkit-appearance: none;
+    position: relative;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    gap: 10px;
     width: 100%;
     min-width: 0;
-    padding: 16px 18px;
+    padding: 12px 14px;
 
     color: #f4f8ff;
     text-align: left;
@@ -2052,7 +2051,6 @@ button {
     border-left: 3px solid #087cff;
     border-radius: 10px;
 
-    cursor: pointer;
     transition: background .2s ease,
                 border-color .2s ease;
 }
@@ -2067,9 +2065,27 @@ button {
     border-left-color: #16c8ff;
 }
 
-.history-item:focus-visible {
+.history-open-button {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    padding: 4px 0;
+
+    color: inherit;
+    text-align: left;
+    font-family: inherit;
+
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+}
+
+.history-open-button:focus-visible,
+.history-menu-toggle:focus-visible {
     outline: 2px solid #16c8ff;
-    outline-offset: 2px;
+    outline-offset: 3px;
 }
 
 .history-item strong {
@@ -2084,6 +2100,79 @@ button {
 /* Hide date and time */
 .history-item small {
     display: none;
+}
+
+/* THREE-DOT MENU */
+
+.history-menu-wrap {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.history-menu-toggle {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+
+    color: #c4d1e7;
+    background: #102747;
+    border: 1px solid #245080;
+    border-radius: 9px;
+
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.history-menu-toggle:hover {
+    color: #ffffff;
+    background: #173c68;
+    border-color: #16c8ff;
+}
+
+.history-menu {
+    position: absolute;
+    top: calc(100% + 7px);
+    right: 0;
+    z-index: 50;
+
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 155px;
+    padding: 6px;
+
+    background: #0b1428;
+    border: 1px solid #245080;
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .4);
+}
+
+.history-menu[hidden] {
+    display: none;
+}
+
+.history-menu button {
+    width: 100%;
+    padding: 10px 12px;
+
+    color: #e6f1ff;
+    text-align: left;
+    font-size: 13px;
+
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.history-menu button:hover {
+    background: #173c68;
+}
+
+.history-menu button.delete-chat {
+    color: #ff8585;
 }
 
 /* HIDE FEATURES RESERVED FOR FUTURE RELEASE */
