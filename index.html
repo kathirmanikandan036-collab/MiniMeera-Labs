@@ -6977,6 +6977,7 @@ import {
   addDoc,
   getDocs,
   deleteDoc,
+  updateDoc,
   query,
   orderBy,
   serverTimestamp
@@ -7256,6 +7257,42 @@ async function deleteChat(chatId) {
 
   await deleteDoc(
     doc(db, "users", user.uid, "chats", chatId)
+  );
+}
+
+    // UPDATE CHAT
+async function updateChat(chatId, updates) {
+  const user = requireUser();
+
+  if (!chatId || !updates || typeof updates !== "object") {
+    throw new Error("Invalid chat update.");
+  }
+
+  const safeUpdates = {};
+
+  if (typeof updates.title === "string") {
+    const title = updates.title.trim();
+
+    if (!title) {
+      throw new Error("Chat title cannot be empty.");
+    }
+
+    safeUpdates.title = title;
+  }
+
+  if (typeof updates.archived === "boolean") {
+    safeUpdates.archived = updates.archived;
+  }
+
+  if (Object.keys(safeUpdates).length === 0) {
+    throw new Error("No valid chat fields to update.");
+  }
+
+  safeUpdates.updatedAt = serverTimestamp();
+
+  await updateDoc(
+    doc(db, "users", user.uid, "chats", chatId),
+    safeUpdates
   );
 }
 
