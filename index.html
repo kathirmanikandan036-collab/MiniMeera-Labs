@@ -7841,6 +7841,46 @@ window.dispatchEvent(new Event("minimeera-firebase-ready"));
     </div>
 </div>
 
+    
+<!-- CHAT HISTORY RENAME POPUP -->
+<div id="renameModal" class="rename-modal">
+    <div class="rename-box">
+
+        <h3>Rename Conversation</h3>
+
+        <p>Enter a new name for this conversation.</p>
+
+        <input
+            type="text"
+            id="renameInput"
+            placeholder="Enter conversation name"
+            maxlength="100"
+        >
+
+        <div class="rename-actions">
+
+            <button
+                type="button"
+                class="rename-cancel"
+                onclick="closeRenameModal()"
+            >
+                Cancel
+            </button>
+
+            <button
+                type="button"
+                class="rename-save"
+                onclick="saveChatRename()"
+            >
+                Save
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+
 <script>
 /* MINIMEERA LOGIN CONTROLS */
 function showAuthMessage(message) {
