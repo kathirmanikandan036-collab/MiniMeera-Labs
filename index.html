@@ -2159,7 +2159,110 @@ button {
 .history-menu button.delete-chat {
     color: #ff8585;
 }
+    
+/* MINIMEERA RENAME MODAL */
 
+.rename-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(2, 8, 25, 0.82);
+    backdrop-filter: blur(6px);
+}
+
+.rename-box {
+    width: min(92%, 420px);
+    padding: 26px;
+
+    color: #f4f8ff;
+
+    background: linear-gradient(
+        145deg,
+        #07152f,
+        #102b58
+    );
+
+    border: 1px solid #087cff;
+    border-radius: 18px;
+
+    box-shadow:
+        0 0 18px rgba(0, 140, 255, 0.28),
+        0 12px 35px rgba(0, 0, 0, 0.5);
+}
+
+.rename-box h3 {
+    margin: 0 0 12px;
+    color: #ffffff;
+    font-size: 20px;
+    text-align: center;
+}
+
+.rename-box p {
+    margin: 0 0 12px;
+    color: #b9d9ff;
+    font-size: 14px;
+}
+
+.rename-box input {
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 13px 14px;
+
+    color: #ffffff;
+    background: #081a38;
+
+    border: 1px solid #168dff;
+    border-radius: 10px;
+
+    outline: none;
+    font-family: inherit;
+    font-size: 15px;
+}
+
+.rename-box input:focus {
+    border-color: #16d9ff;
+    box-shadow: 0 0 12px rgba(22, 217, 255, 0.35);
+}
+
+.rename-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.rename-actions button {
+    min-width: 105px;
+    padding: 11px 18px;
+
+    border: 1px solid #168dff;
+    border-radius: 10px;
+
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.rename-save {
+    background: linear-gradient(110deg, #0755bd, #087cff);
+}
+
+.rename-cancel {
+    background: #172746;
+}
+
+.rename-actions button:hover {
+    box-shadow: 0 0 12px rgba(22, 217, 255, 0.35);
+}
 
 /* HIDE FEATURES RESERVED FOR FUTURE RELEASE */
 
