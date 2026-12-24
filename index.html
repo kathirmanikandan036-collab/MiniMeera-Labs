@@ -6161,75 +6161,6 @@ function updateProfileAvatar(element, photoURL, name) {
         element.textContent = (name || "M").charAt(0).toUpperCase();
     }
 }
-    
-
-/* MINIMEERA CUSTOM RENAME MODAL */
-
-let renameTargetChat = null;
-let renameAfterSave = null;
-
-function openChatRenameModal(chat, afterSave) {
-    renameTargetChat = chat;
-    renameAfterSave = afterSave;
-
-    const modal = document.getElementById("renameModal");
-    const input = document.getElementById("renameInput");
-
-    if (!modal || !input) return;
-
-    input.value = chat.title || "New Conversation";
-    modal.style.display = "flex";
-
-    input.focus();
-    input.select();
-}
-
-function closeRenameModal() {
-    const modal = document.getElementById("renameModal");
-
-    if (modal) {
-        modal.style.display = "none";
-    }
-
-    renameTargetChat = null;
-    renameAfterSave = null;
-}
-
-async function saveChatRename() {
-    if (!renameTargetChat) return;
-
-    const input = document.getElementById("renameInput");
-    const newTitle = input.value.trim();
-
-    if (!newTitle) {
-        alert("Conversation name cannot be empty.");
-        input.focus();
-        return;
-    }
-
-    const firebase = window.MiniMeeraFirebase;
-
-    if (!firebase || !firebase.auth.currentUser) {
-        alert("Please login to rename this conversation.");
-        return;
-    }
-
-    try {
-        await firebase.updateChat(renameTargetChat.id, {
-            title: newTitle
-        });
-
-        if (renameAfterSave) {
-            await renameAfterSave(newTitle);
-        }
-
-        closeRenameModal();
-
-    } catch (error) {
-        console.error("Rename Chat Error:", error);
-        alert("Unable to rename this conversation.");
-    }
-}
 
 
 async function selectSection(button, section) {
@@ -6410,15 +6341,28 @@ async function selectSection(button, section) {
                 renameButton.type = "button";
                 renameButton.textContent = "Rename";
 
-                renameButton.addEventListener("click", event => {
-                event.stopPropagation();
-                menu.hidden = true;
+                renameButton.addEventListener("click", async event => {
+                    event.stopPropagation();
+                    menu.hidden = true;
 
-                openChatRenameModal(chat, async newTitle => {
-                chat.title = newTitle;
-                openButton.textContent = newTitle;
-               });
-           });
+                    const newTitle = prompt(
+                        "Enter a new conversation name:",
+                        chat.title || "New Conversation"
+                    );
+
+                    if (newTitle === null) return;
+
+                    const cleanTitle = newTitle.trim();
+
+                    if (!cleanTitle) {
+                        alert("Conversation name cannot be empty.");
+                        return;
+                    }
+
+                    try {
+                        await firebase.updateChat(chat.id, {
+                            title: cleanTitle
+                        });
 
                         chat.title = cleanTitle;
                         openButton.textContent = cleanTitle;
