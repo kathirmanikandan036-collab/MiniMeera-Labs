@@ -6161,6 +6161,75 @@ function updateProfileAvatar(element, photoURL, name) {
         element.textContent = (name || "M").charAt(0).toUpperCase();
     }
 }
+    
+
+/* MINIMEERA CUSTOM RENAME MODAL */
+
+let renameTargetChat = null;
+let renameAfterSave = null;
+
+function openChatRenameModal(chat, afterSave) {
+    renameTargetChat = chat;
+    renameAfterSave = afterSave;
+
+    const modal = document.getElementById("renameModal");
+    const input = document.getElementById("renameInput");
+
+    if (!modal || !input) return;
+
+    input.value = chat.title || "New Conversation";
+    modal.style.display = "flex";
+
+    input.focus();
+    input.select();
+}
+
+function closeRenameModal() {
+    const modal = document.getElementById("renameModal");
+
+    if (modal) {
+        modal.style.display = "none";
+    }
+
+    renameTargetChat = null;
+    renameAfterSave = null;
+}
+
+async function saveChatRename() {
+    if (!renameTargetChat) return;
+
+    const input = document.getElementById("renameInput");
+    const newTitle = input.value.trim();
+
+    if (!newTitle) {
+        alert("Conversation name cannot be empty.");
+        input.focus();
+        return;
+    }
+
+    const firebase = window.MiniMeeraFirebase;
+
+    if (!firebase || !firebase.auth.currentUser) {
+        alert("Please login to rename this conversation.");
+        return;
+    }
+
+    try {
+        await firebase.updateChat(renameTargetChat.id, {
+            title: newTitle
+        });
+
+        if (renameAfterSave) {
+            await renameAfterSave(newTitle);
+        }
+
+        closeRenameModal();
+
+    } catch (error) {
+        console.error("Rename Chat Error:", error);
+        alert("Unable to rename this conversation.");
+    }
+}
 
 
 async function selectSection(button, section) {
