@@ -6410,28 +6410,15 @@ async function selectSection(button, section) {
                 renameButton.type = "button";
                 renameButton.textContent = "Rename";
 
-                renameButton.addEventListener("click", async event => {
-                    event.stopPropagation();
-                    menu.hidden = true;
+                renameButton.addEventListener("click", event => {
+                event.stopPropagation();
+                menu.hidden = true;
 
-                    const newTitle = prompt(
-                        "Enter a new conversation name:",
-                        chat.title || "New Conversation"
-                    );
-
-                    if (newTitle === null) return;
-
-                    const cleanTitle = newTitle.trim();
-
-                    if (!cleanTitle) {
-                        alert("Conversation name cannot be empty.");
-                        return;
-                    }
-
-                    try {
-                        await firebase.updateChat(chat.id, {
-                            title: cleanTitle
-                        });
+                openChatRenameModal(chat, async newTitle => {
+                chat.title = newTitle;
+                openButton.textContent = newTitle;
+               });
+           });
 
                         chat.title = cleanTitle;
                         openButton.textContent = cleanTitle;
