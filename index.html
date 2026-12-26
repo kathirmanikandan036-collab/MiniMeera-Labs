@@ -7883,6 +7883,13 @@ async function saveChatRename() {
 
     if (!context) return;
 
+        const firebase = window.MiniMeeraFirebase;
+
+    if (!firebase || !firebase.updateChat) {
+        alert("Firebase is not ready.");
+        return;
+    }
+    
     const input = document.getElementById("renameInput");
     const cleanTitle = input.value.trim();
 
