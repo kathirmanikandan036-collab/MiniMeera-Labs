@@ -6341,36 +6341,23 @@ async function selectSection(button, section) {
                 renameButton.type = "button";
                 renameButton.textContent = "Rename";
 
-               renameButton.addEventListener("click", async event => {
+  renameButton.addEventListener("click", event => {
     event.stopPropagation();
     menu.hidden = true;
 
-    const newTitle = prompt(
-        "Enter a new conversation name:",
-        chat.title || "New Conversation"
-    );
+    window.sliderRenameContext = {
+        chat: chat,
+        openButton: openButton
+    };
 
-    if (newTitle === null) return;
+    const modal = document.getElementById("renameModal");
+    const input = document.getElementById("renameInput");
 
-    const cleanTitle = newTitle.trim();
+    input.value = chat.title || "New Conversation";
+    modal.style.display = "flex";
 
-    if (!cleanTitle) {
-        alert("Conversation name cannot be empty.");
-        return;
-    }
-
-    try {
-        await firebase.updateChat(chat.id, {
-            title: cleanTitle
-        });
-
-        chat.title = cleanTitle;
-        openButton.textContent = cleanTitle;
-
-    } catch (error) {
-        console.error("Rename Chat Error:", error);
-        alert("Unable to rename this conversation.");
-    }
+    input.focus();
+    input.select();
 });
 
                 // Archive
@@ -7880,8 +7867,47 @@ window.dispatchEvent(new Event("minimeera-firebase-ready"));
     </div>
 </div>
 
-
 <script>
+
+    /* SLIDER CHAT HISTORY RENAME MODAL */
+
+function closeRenameModal() {
+    const modal = document.getElementById("renameModal");
+    modal.style.display = "none";
+
+    window.sliderRenameContext = null;
+}
+
+async function saveChatRename() {
+    const context = window.sliderRenameContext;
+
+    if (!context) return;
+
+    const input = document.getElementById("renameInput");
+    const cleanTitle = input.value.trim();
+
+    if (!cleanTitle) {
+        alert("Conversation name cannot be empty.");
+        input.focus();
+        return;
+    }
+
+    try {
+        await firebase.updateChat(context.chat.id, {
+            title: cleanTitle
+        });
+
+        context.chat.title = cleanTitle;
+        context.openButton.textContent = cleanTitle;
+
+        closeRenameModal();
+
+    } catch (error) {
+        console.error("Rename Chat Error:", error);
+        alert("Unable to rename this conversation.");
+    }
+}
+    
 /* MINIMEERA LOGIN CONTROLS */
 function showAuthMessage(message) {
     const msg = document.getElementById("authMessage");
