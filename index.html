@@ -3034,9 +3034,30 @@ html[data-font-size="large"] {
     class="nav-item"
     onclick="selectSection(this, 'Chat History')"
 >
+        <!-- ARCHIVED CHATS -->
 
-        <div class="nav-label">Workspace</div>
+<div id="sidebarChatHistoryPanel">
 
+    <button
+        type="button"
+        class="sidebar-archived-button"
+        id="sidebarArchivedChatsButton"
+    >
+        <span>📁</span>
+        <span>Archived Chats</span>
+    </button>
+
+    <div id="sidebarChatHistoryContent">
+    </div>
+
+</div>
+
+<!-- CHAT HISTORY BUTTON -->
+
+<button
+    class="nav-item"
+    onclick="selectSection(this, 'Chat History')"
+>
         <button
             class="nav-item active"
             onclick="selectSection(this, 'AI Chat')"
