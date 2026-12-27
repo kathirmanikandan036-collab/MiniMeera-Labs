@@ -6489,9 +6489,9 @@ async function selectSection(button, section) {
                     event.stopPropagation();
                     menu.hidden = true;
 
-                    const confirmed = confirm(
-                        "Archive this conversation?"
-                    );
+                   const confirmed = await showMiniMeeraConfirm(
+    "Do you want to archive this conversation?"
+);
 
                     if (!confirmed) return;
 
@@ -6761,9 +6761,9 @@ async function renderFirebaseChatHistory() {
                 event.stopPropagation();
                 menu.hidden = true;
 
-                const confirmed = confirm(
-                    "Archive this conversation?"
-                );
+               const confirmed = await showMiniMeeraConfirm(
+    "Do you want to archive this conversation?"
+);
 
                 if (!confirmed) return;
 
@@ -8022,6 +8022,78 @@ window.dispatchEvent(new Event("minimeera-firebase-ready"));
 </div>
 
 <script>
+
+    
+/* MINIMEERA AI - CUSTOM ARCHIVE CONFIRMATION */
+
+function showMiniMeeraConfirm(
+    message,
+    title = "Archive Conversation?",
+    acceptLabel = "Archive"
+) {
+    const overlay = document.getElementById("miniConfirmOverlay");
+    const messageElement = document.getElementById("miniConfirmMessage");
+    const titleElement = document.getElementById("miniConfirmTitle");
+    const cancelButton = document.getElementById("miniConfirmCancel");
+    const acceptButton = document.getElementById("miniConfirmAccept");
+
+    if (
+        !overlay ||
+        !messageElement ||
+        !titleElement ||
+        !cancelButton ||
+        !acceptButton
+    ) {
+        console.error("MiniMeera confirmation popup elements are missing.");
+        return Promise.resolve(false);
+    }
+
+    return new Promise(resolve => {
+        let completed = false;
+
+        function closePopup(result) {
+            if (completed) return;
+
+            completed = true;
+
+            overlay.style.display = "none";
+
+            cancelButton.onclick = null;
+            acceptButton.onclick = null;
+            overlay.onclick = null;
+
+            document.removeEventListener("keydown", handleKeydown);
+
+            resolve(result);
+        }
+
+        function handleKeydown(event) {
+            if (event.key === "Escape") {
+                closePopup(false);
+            }
+        }
+
+        titleElement.textContent = title;
+        messageElement.textContent = message;
+        acceptButton.textContent = acceptLabel;
+
+        cancelButton.onclick = () => closePopup(false);
+        acceptButton.onclick = () => closePopup(true);
+
+        overlay.onclick = event => {
+            if (event.target === overlay) {
+                closePopup(false);
+            }
+        };
+
+        document.addEventListener("keydown", handleKeydown);
+
+        overlay.style.display = "flex";
+
+        cancelButton.focus();
+    });
+}
+
 
     /* SLIDER CHAT HISTORY RENAME MODAL */
 
