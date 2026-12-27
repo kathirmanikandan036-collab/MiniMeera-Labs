@@ -2015,7 +2015,127 @@ button {
 .logout-box .logout-confirm {
     background: var(--blue);
     border-color: var(--blue);
-} 
+}
+
+
+/* MINIMEERA AI - CUSTOM CONFIRMATION POPUP */
+
+.mini-confirm-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 5, 16, .78);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.mini-confirm-box {
+    width: 100%;
+    max-width: 380px;
+    padding: 26px 24px;
+    color: var(--text);
+    background: linear-gradient(145deg, #0b1b32, #061326);
+    border: 1px solid var(--cyan);
+    border-radius: 18px;
+    box-shadow:
+        0 0 18px rgba(22, 200, 255, .18),
+        0 12px 40px rgba(0, 0, 0, .45);
+    text-align: center;
+}
+
+.mini-confirm-icon {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 16px;
+    color: var(--cyan);
+    background: #0b2948;
+    border: 1px solid #17618a;
+    border-radius: 50%;
+    font-size: 25px;
+    box-shadow: 0 0 14px rgba(22, 200, 255, .18);
+}
+
+.mini-confirm-box h3 {
+    margin: 0 0 12px;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.mini-confirm-box p {
+    margin: 0;
+    color: #a9bad4;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.mini-confirm-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.mini-confirm-actions button {
+    min-width: 105px;
+    padding: 11px 18px;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.mini-confirm-cancel {
+    color: #c5d8ed;
+    background: #10243d;
+    border: 1px solid #31516f;
+}
+
+.mini-confirm-cancel:hover {
+    color: #ffffff;
+    background: #173c68;
+    border-color: var(--cyan);
+}
+
+.mini-confirm-accept {
+    color: #ffffff;
+    background: linear-gradient(120deg, #087cff, #06b6d4);
+    border: 1px solid var(--cyan);
+    box-shadow: 0 0 12px rgba(22, 200, 255, .2);
+}
+
+.mini-confirm-accept:hover {
+    filter: brightness(1.15);
+}
+
+.mini-confirm-actions button:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 3px;
+}
+
+@media (max-width: 500px) {
+    .mini-confirm-box {
+        max-width: 100%;
+        padding: 24px 18px;
+    }
+
+    .mini-confirm-box h3 {
+        font-size: 18px;
+    }
+
+    .mini-confirm-actions button {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
 
 /* MINIMEERA LAB - CHAT HISTORY */
 
