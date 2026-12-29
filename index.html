@@ -3569,6 +3569,12 @@ html[data-font-size="large"] {
                 </button>
 
                 <button type="button" class="settings-nav-item"
+                    data-settings-tab="memory">
+                    <span>🧠</span>
+                    <span>Personalization & Memory</span>
+                </button>
+
+                <button type="button" class="settings-nav-item"
                     data-settings-tab="notifications">
                     <span>♧</span>
                     <span>Notifications & Sound</span>
@@ -3795,6 +3801,158 @@ html[data-font-size="large"] {
                     </div>
 
                 </section>
+             
+<!-- =========================================
+     MINIMEERA AI - MEMORY PANEL V1.0
+========================================= -->
+
+<section class="settings-panel"
+    data-settings-panel="memory"
+    hidden>
+
+    <h3>Personalization & Memory</h3>
+    <p>Manage what MiniMeera AI remembers about you.</p>
+
+    <!-- MEMORY STATUS -->
+
+    <div class="settings-info">
+        <strong>MiniMeera Memory</strong>
+        <p>
+            Your personal preferences and useful
+            information help MiniMeera AI provide
+            more relevant responses.
+        </p>
+    </div>
+
+    <!-- AUTOMATIC MEMORY -->
+
+    <div class="settings-toggle-row">
+        <div>
+            <strong>Automatic Memory</strong>
+            <p>
+                Allow MiniMeera AI to identify and
+                save useful information from conversations.
+            </p>
+        </div>
+        <input type="checkbox"
+            id="settingsAutomaticMemory">
+    </div>
+
+    <!-- MEMORY SUGGESTIONS -->
+
+    <div class="settings-toggle-row">
+        <div>
+            <strong>Memory Suggestions</strong>
+            <p>
+                Suggest useful information that can
+                be saved to your memory.
+            </p>
+        </div>
+        <input type="checkbox"
+            id="settingsMemorySuggestions">
+    </div>
+
+    <!-- PERSONAL MEMORY -->
+
+    <div class="settings-memory-section"
+        id="personalMemorySection">
+
+        <h3>Personal Memory</h3>
+        <p>
+            Your personal details, preferences
+            and communication style.
+        </p>
+
+        <div id="personalMemoryList">
+            <div class="settings-info">
+                No personal memories available yet.
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CONVERSATION MEMORY -->
+
+    <div class="settings-memory-section"
+        id="conversationMemorySection">
+
+        <h3>Conversation Memory</h3>
+        <p>
+            Important information remembered
+            from previous conversations.
+        </p>
+
+        <div id="conversationMemoryList">
+            <div class="settings-info">
+                No conversation memories available yet.
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PROJECT MEMORY -->
+
+    <div class="settings-memory-section"
+        id="projectMemorySection">
+
+        <h3>Project Memory</h3>
+        <p>
+            Remember your projects, progress
+            and important decisions.
+        </p>
+
+        <div id="projectMemoryList">
+            <div class="settings-info">
+                No project memories available yet.
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MEMORY MANAGEMENT -->
+
+    <div class="settings-memory-section"
+        id="memoryManagementSection">
+
+        <h3>Memory Management</h3>
+        <p>
+            Manage and control your saved memories.
+        </p>
+
+        <div class="settings-info">
+            You can review, edit and delete
+            individual saved memories.
+        </div>
+
+        <div class="settings-toggle-row">
+            <div>
+                <strong>Memory Storage</strong>
+                <p>
+                    Your memories are stored separately
+                    from your chat history.
+                </p>
+            </div>
+        </div>
+
+        <div class="settings-toggle-row">
+            <div>
+                <strong>Memory Privacy</strong>
+                <p>
+                    Your saved memories are private
+                    to your account.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="settings-save-status"
+        id="memorySaveStatus"
+        aria-live="polite"></div>
+
+</section>
+
+<!-- MEMORY PANEL END -->
 
                 <!-- RESET DEFAULTS -->
                 <section class="settings-panel"
