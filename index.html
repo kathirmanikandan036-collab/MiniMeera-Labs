@@ -3010,6 +3010,202 @@ html[data-theme="light"] #profileSettingsArea .settings-field select option {
     background: #ffffff;
 }
 
+    /* MINIMEERA MEMORY AREA DESIGN */
+
+#memoryArea {
+    padding: 28px;
+    background:
+        radial-gradient(
+            ellipse at 75% 15%,
+            rgba(0, 124, 255, .12),
+            transparent 45%
+        ),
+        #030712;
+}
+
+#memoryArea .memory-container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+#memoryArea .memory-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+#memoryArea .memory-header h2 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+#memoryArea .memory-header p {
+    margin: 7px 0 0;
+    color: #91a8c8;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+#memoryArea .memory-back-button {
+    flex-shrink: 0;
+    min-height: 42px;
+    padding: 10px 20px;
+    color: #ffffff;
+    background: #0b2948;
+    border: 1px solid #16c8ff;
+    border-radius: 25px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+#memoryArea .memory-back-button:hover {
+    background: #10436b;
+    box-shadow: 0 0 12px rgba(22, 200, 255, .2);
+}
+
+#memoryArea .memory-section {
+    min-width: 0;
+    margin-bottom: 18px;
+    padding: 23px;
+    background: linear-gradient(145deg, #0b1b32, #061326);
+    border: 1px solid #087eae;
+    border-radius: 16px;
+    box-shadow: 0 0 20px rgba(0, 150, 255, .05);
+}
+
+#memoryArea .memory-section h3 {
+    margin: 0 0 10px;
+    color: #9bdfff;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+#memoryArea .memory-section p {
+    color: #91a8c8;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+#memoryArea .memory-section label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 15px;
+    color: #e6f4ff;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#memoryArea input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    accent-color: #16c8ff;
+    cursor: pointer;
+}
+
+#memoryArea #memorySuggestions,
+#memoryArea #personalMemoryList,
+#memoryArea #conversationMemoryList,
+#memoryArea #seasonMemoryList,
+#memoryArea #memoryManagementStatus {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* MEMORY AREA BLACK THEME */
+
+html[data-theme="black"] #memoryArea {
+    background: #000000;
+    color: #ffffff;
+}
+
+html[data-theme="black"] #memoryArea .memory-section {
+    background: #080808;
+    border-color: #333333;
+}
+
+html[data-theme="black"] #memoryArea .memory-header h2,
+html[data-theme="black"] #memoryArea .memory-section h3,
+html[data-theme="black"] #memoryArea .memory-section label {
+    color: #ffffff;
+}
+
+html[data-theme="black"] #memoryArea .memory-header p,
+html[data-theme="black"] #memoryArea .memory-section p {
+    color: #aaaaaa;
+}
+
+/* MEMORY AREA LIGHT THEME */
+
+html[data-theme="light"] #memoryArea {
+    background: #f3f7fc;
+    color: #172b45;
+}
+
+html[data-theme="light"] #memoryArea .memory-section {
+    background: linear-gradient(145deg, #ffffff, #edf4fb);
+    border-color: #b8d9f5;
+}
+
+html[data-theme="light"] #memoryArea .memory-header h2 {
+    color: #172b45;
+}
+
+html[data-theme="light"] #memoryArea .memory-header p,
+html[data-theme="light"] #memoryArea .memory-section p {
+    color: #647891;
+}
+
+html[data-theme="light"] #memoryArea .memory-section h3 {
+    color: #176b9c;
+}
+
+html[data-theme="light"] #memoryArea .memory-section label {
+    color: #172b45;
+}
+
+/* MEMORY AREA MOBILE DESIGN */
+
+@media (max-width: 700px) {
+    #memoryArea {
+        padding: 18px 13px;
+    }
+
+    #memoryArea .memory-header {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    #memoryArea .memory-header h2 {
+        font-size: 22px;
+    }
+
+    #memoryArea .memory-header p {
+        font-size: 12px;
+    }
+
+    #memoryArea .memory-back-button {
+        padding: 9px 13px;
+        font-size: 12px;
+    }
+
+    #memoryArea .memory-section {
+        margin-bottom: 13px;
+        padding: 17px 15px;
+    }
+
+    #memoryArea .memory-section h3 {
+        font-size: 16px;
+    }
+}
+
     /* MINIMEERA GLOBAL FONT SIZE */
 
 html[data-font-size="small"] {
