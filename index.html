@@ -4048,18 +4048,32 @@ html[data-font-size="large"] {
             </button>
         </div>
 
-        <!-- AUTOMATIC MEMORY -->
-        <section class="memory-section">
-            <h3>Automatic Memory</h3>
-            <p>Allow MiniMeera AI to remember useful information.</p>
+      
+<!-- AUTOMATIC MEMORY -->
+<section class="memory-section" id="automaticMemorySection">
 
-            <label>
-                <input
-                    type="checkbox"
-                    id="memoryAutomaticToggle">
-                Enable Automatic Memory
-            </label>
-        </section>
+    <h3>Automatic Memory</h3>
+
+    <p>
+        Allow MiniMeera AI to remember useful information
+        and save important details when you ask it to remember.
+    </p>
+
+    <label for="memoryAutomaticToggle">
+        <input
+            type="checkbox"
+            id="memoryAutomaticToggle">
+        Enable Automatic Memory
+    </label>
+
+    <p
+        id="memoryAutomaticStatus"
+        aria-live="polite">
+        Automatic Memory status will appear here.
+    </p>
+
+</section>
+
 
         <!-- MEMORY SUGGESTIONS -->
         <section class="memory-section">
