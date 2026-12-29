@@ -6636,9 +6636,11 @@ const showHistoryMenu = () => {
                     event.stopPropagation();
                     menu.hidden = true;
 
-                    const confirmed = confirm(
-                        "Are you sure you want to permanently delete this conversation and its messages?"
-                    );
+                   const confirmed = await showMiniMeeraConfirm(
+                   "Are you sure you want to permanently delete this conversation and its messages?",
+                   "Delete Conversation?",
+                   "Delete"
+);
 
                     if (!confirmed) return;
 
@@ -7046,9 +7048,12 @@ async function renderFirebaseChatHistory() {
                 event.stopPropagation();
                 menu.hidden = true;
 
-                const confirmed = confirm(
-                    "Are you sure you want to permanently delete this conversation and its messages?"
-                );
+               
+                const confirmed = await showMiniMeeraConfirm(
+    "Are you sure you want to permanently delete this conversation and its messages?",
+    "Delete Conversation?",
+    "Delete"
+);
 
                 if (!confirmed) return;
 
