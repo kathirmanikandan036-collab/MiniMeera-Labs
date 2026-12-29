@@ -2236,10 +2236,11 @@ button {
 }
 
 .history-menu {
-    position: absolute;
-    top: calc(100% + 7px);
-    right: 8px;
-    z-index: 50;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: auto;
+    z-index: 10050;
 
     display: flex;
     flex-direction: column;
@@ -6428,6 +6429,47 @@ async function selectSection(button, section) {
                 menu.className = "history-menu";
                 menu.hidden = true;
 
+                
+const showHistoryMenu = () => {
+    document.querySelectorAll(".history-menu").forEach(openMenu => {
+        if (openMenu !== menu) {
+            openMenu.remove();
+        }
+    });
+
+    document.body.appendChild(menu);
+    menu.hidden = false;
+
+    const itemRect = item.getBoundingClientRect();
+    const sidebar = item.closest(".sidebar");
+    const sidebarRect = sidebar.getBoundingClientRect();
+
+    const menuWidth = menu.offsetWidth;
+    const menuHeight = menu.offsetHeight;
+
+    let left = itemRect.right - menuWidth - 8;
+
+    left = Math.max(
+        sidebarRect.left + 8,
+        Math.min(left, sidebarRect.right - menuWidth - 8)
+    );
+
+    let top = itemRect.bottom + 7;
+
+    if (top + menuHeight > window.innerHeight - 8) {
+        top = itemRect.top - menuHeight - 7;
+    }
+
+    top = Math.max(
+        8,
+        Math.min(top, window.innerHeight - menuHeight - 8)
+    );
+
+    menu.style.left = `${left}px`;
+    menu.style.top = `${top}px`;
+};
+
+
                 let longPressTimer = null;
                 let longPressTriggered = false;
 
@@ -6486,7 +6528,7 @@ async function selectSection(button, section) {
 
                     longPressTimer = setTimeout(() => {
                         longPressTriggered = true;
-                        menu.hidden = false;
+                         showHistoryMenu();
                     }, 1000);
                 });
 
@@ -6506,7 +6548,7 @@ async function selectSection(button, section) {
                 item.addEventListener("contextmenu", event => {
                     event.preventDefault();
                     clearTimeout(longPressTimer);
-                    menu.hidden = false;
+                    showHistoryMenu();
                 });
 
                 // Rename
@@ -6594,8 +6636,8 @@ async function selectSection(button, section) {
                     deleteButton
                 );
 
-                item.append(openButton, menu);
-                sidebarList.appendChild(item);
+              item.append(openButton, menu);
+               sidebarList.appendChild(item);
 
             });
 
@@ -6751,7 +6793,7 @@ async function renderFirebaseChatHistory() {
 
                 longPressTimer = setTimeout(() => {
                     longPressTriggered = true;
-                    menu.hidden = false;
+                    showHistoryMenu();
                 }, 1000);
             });
 
@@ -6766,7 +6808,7 @@ async function renderFirebaseChatHistory() {
             // Desktop: open menu on right-click
             item.addEventListener("contextmenu", event => {
                 event.preventDefault();
-                menu.hidden = false;
+                showHistoryMenu();
             });
 
             // Rename
