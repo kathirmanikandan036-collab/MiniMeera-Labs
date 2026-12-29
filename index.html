@@ -6706,6 +6706,144 @@ const showHistoryMenu = () => {
 
     alert(section + " is not connected yet.");
 }
+    
+
+/* MINIMEERA - LOAD ARCHIVED CHATS IN SIDEBAR */
+
+async function renderSidebarArchivedChats() {
+
+    const firebase = window.MiniMeeraFirebase;
+
+    const archivedContent = document.getElementById(
+        "sidebarChatHistoryContent"
+    );
+
+    const archivedButton = document.getElementById(
+        "sidebarArchivedChatsButton"
+    );
+
+    if (!archivedContent || !firebase || !firebase.auth.currentUser) {
+        if (archivedContent) {
+            archivedContent.textContent = "Please login to view archived chats.";
+        }
+        return;
+    }
+
+    archivedContent.replaceChildren();
+    archivedContent.style.display = "flex";
+    archivedContent.style.flexDirection = "column";
+    archivedContent.style.gap = "5px";
+    archivedContent.style.maxHeight = "calc(100dvh - 340px)";
+    archivedContent.style.overflowY = "auto";
+    archivedContent.style.overflowX = "hidden";
+
+    archivedContent.textContent = "Loading archived chats...";
+
+    try {
+
+        const chats = await firebase.getChatList();
+
+        archivedContent.replaceChildren();
+
+        const archivedChats = (chats || []).filter(
+            chat => chat.archived === true
+        );
+
+        if (archivedChats.length === 0) {
+            archivedContent.textContent = "No archived conversations found.";
+            return;
+        }
+
+        archivedChats.forEach(chat => {
+
+            const item = document.createElement("div");
+            item.className = "history-item";
+
+            const openButton = document.createElement("button");
+            openButton.type = "button";
+            openButton.className = "history-open-button";
+            openButton.textContent = chat.title || "New Conversation";
+
+            openButton.addEventListener("click", async () => {
+                archivedContent.style.display = "none";
+                archivedButton.classList.remove("active");
+
+                closeSidebarOnMobile();
+
+                await openFirebaseSavedChat(chat.id, chat.title);
+            });
+
+            const unarchiveButton = document.createElement("button");
+            unarchiveButton.type = "button";
+            unarchiveButton.textContent = "Unarchive";
+
+            unarchiveButton.addEventListener("click", async event => {
+
+                event.stopPropagation();
+
+                try {
+
+                    await firebase.updateChat(chat.id, {
+                        archived: false
+                    });
+
+                    await renderSidebarArchivedChats();
+
+                } catch (error) {
+
+                    console.error("Unarchive Chat Error:", error);
+                    alert("Unable to restore this conversation.");
+
+                }
+            });
+
+            item.append(openButton, unarchiveButton);
+            archivedContent.appendChild(item);
+
+        });
+
+    } catch (error) {
+
+        console.error("Archived Chats Error:", error);
+
+        archivedContent.textContent =
+            "Unable to load archived chats.";
+
+    }
+}
+
+
+/* ARCHIVED CHATS BUTTON CLICK */
+
+document.getElementById("sidebarArchivedChatsButton")
+    ?.addEventListener("click", async function () {
+
+        const archivedContent = document.getElementById(
+            "sidebarChatHistoryContent"
+        );
+
+        const sidebarHistoryList = document.getElementById(
+            "sidebarChatHistoryList"
+        );
+
+        if (sidebarHistoryList) {
+            sidebarHistoryList.remove();
+        }
+
+        const isAlreadyOpen =
+            archivedContent.style.display === "flex";
+
+        if (isAlreadyOpen) {
+            archivedContent.style.display = "none";
+            this.classList.remove("active");
+            return;
+        }
+
+        this.classList.add("active");
+
+        await renderSidebarArchivedChats();
+
+    });
  
 
 async function renderFirebaseChatHistory() {
