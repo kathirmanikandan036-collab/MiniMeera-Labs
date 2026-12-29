@@ -3400,7 +3400,10 @@ html[data-font-size="large"] {
                 <p>Settings</p>
             </div>
 
-            <div class="profile-quick-card">
+            <div class="profile-quick-card"
+     onclick="openMemoryArea()"
+     role="button"
+     tabindex="0">
                 <span>
     <svg viewBox="0 0 32 32" width="32" height="32"
          fill="none"
@@ -3825,6 +3828,87 @@ html[data-font-size="large"] {
     </div>
 </section>
 <!-- MINIMEERA PROFILE SETTINGS PAGE END -->
+        
+
+<!-- MINIMEERA MEMORY AREA -->
+<section
+    id="memoryArea"
+    class="chat-history-area"
+    style="display: none;"
+>
+    <div class="memory-container">
+
+        <div class="memory-header">
+            <div>
+                <h2>Personalization & Memory</h2>
+                <p>Manage what MiniMeera AI remembers.</p>
+            </div>
+
+            <button
+                type="button"
+                class="memory-back-button"
+                onclick="openProfile()">
+                ← Back
+            </button>
+        </div>
+
+        <!-- AUTOMATIC MEMORY -->
+        <section class="memory-section">
+            <h3>Automatic Memory</h3>
+            <p>Allow MiniMeera AI to remember useful information.</p>
+
+            <label>
+                <input
+                    type="checkbox"
+                    id="memoryAutomaticToggle">
+                Enable Automatic Memory
+            </label>
+        </section>
+
+        <!-- MEMORY SUGGESTIONS -->
+        <section class="memory-section">
+            <h3>Memory Suggestions</h3>
+            <p>Review information suggested for memory.</p>
+
+            <div id="memorySuggestions">
+                <p>No memory suggestions available.</p>
+            </div>
+        </section>
+
+        <!-- PERSONAL MEMORY -->
+        <section class="memory-section">
+            <h3>Personal Memory</h3>
+            <div id="personalMemoryList">
+                <p>No personal memories loaded.</p>
+            </div>
+        </section>
+
+        <!-- CONVERSATION MEMORY -->
+        <section class="memory-section">
+            <h3>Conversation Memory</h3>
+            <div id="conversationMemoryList">
+                <p>No conversation memories loaded.</p>
+            </div>
+        </section>
+
+        <!-- SEASON MEMORY -->
+        <section class="memory-section">
+            <h3>Season Memory</h3>
+            <div id="seasonMemoryList">
+                <p>No season memories loaded.</p>
+            </div>
+        </section>
+
+        <!-- MEMORY MANAGEMENT -->
+        <section class="memory-section">
+            <h3>Memory Management</h3>
+            <div id="memoryManagementStatus"
+                 aria-live="polite"></div>
+        </section>
+
+    </div>
+</section>
+<!-- MINIMEERA MEMORY AREA END -->
 
      
 <!-- EDIT PROFILE AREA -->
