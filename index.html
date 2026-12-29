@@ -6109,7 +6109,133 @@ function openMemoryArea() {
     }
 
     closeSidebarOnMobile();
+    initializeAutomaticMemory();
 }
+
+    
+/* AUTOMATIC MEMORY - ON / OFF CONTROL */
+
+const AUTOMATIC_MEMORY_KEY = "__automatic_memory_enabled__";
+const AUTOMATIC_MEMORY_LOCAL_KEY = "miniMeeraAutomaticMemory";
+
+function updateAutomaticMemoryStatus(enabled, message = "") {
+    const status = document.getElementById("memoryAutomaticStatus");
+
+    if (!status) return;
+
+    status.textContent = message || (
+        enabled
+            ? "Automatic Memory is ON."
+            : "Automatic Memory is OFF."
+    );
+}
+
+async function loadAutomaticMemorySetting() {
+    const toggle = document.getElementById("memoryAutomaticToggle");
+
+    if (!toggle) return;
+
+    const firebase = window.MiniMeeraFirebase;
+    const user = firebase?.auth?.currentUser;
+
+    try {
+        if (user && firebase?.getMemories) {
+            const memories = await firebase.getMemories();
+
+            const setting = memories.find(
+                item => item.id === AUTOMATIC_MEMORY_KEY
+            );
+
+            const enabled = setting
+                ? setting.value === true
+                : false;
+
+            toggle.checked = enabled;
+
+            localStorage.setItem(
+                AUTOMATIC_MEMORY_LOCAL_KEY,
+                String(enabled)
+            );
+
+            updateAutomaticMemoryStatus(enabled);
+            return;
+        }
+
+        const localValue = localStorage.getItem(
+            AUTOMATIC_MEMORY_LOCAL_KEY
+        );
+
+        const enabled = localValue === "true";
+
+        toggle.checked = enabled;
+        updateAutomaticMemoryStatus(enabled);
+
+    } catch (error) {
+        console.error("Automatic Memory load error:", error);
+
+        toggle.checked = false;
+
+        updateAutomaticMemoryStatus(
+            false,
+            "Unable to load Automatic Memory setting."
+        );
+    }
+}
+
+async function saveAutomaticMemorySetting() {
+    const toggle = document.getElementById("memoryAutomaticToggle");
+
+    if (!toggle) return;
+
+    const firebase = window.MiniMeeraFirebase;
+    const user = firebase?.auth?.currentUser;
+    const enabled = toggle.checked;
+
+    const status = document.getElementById("memoryAutomaticStatus");
+
+    if (status) {
+        status.textContent = "Saving Automatic Memory setting...";
+    }
+
+    try {
+        if (user && firebase?.saveMemory) {
+            await firebase.saveMemory(
+                AUTOMATIC_MEMORY_KEY,
+                enabled
+            );
+        }
+
+        localStorage.setItem(
+            AUTOMATIC_MEMORY_LOCAL_KEY,
+            String(enabled)
+        );
+
+        updateAutomaticMemoryStatus(enabled);
+
+    } catch (error) {
+        console.error("Automatic Memory save error:", error);
+
+        toggle.checked = !enabled;
+
+        updateAutomaticMemoryStatus(
+            !enabled,
+            "Unable to save the setting. Please try again."
+        );
+    }
+}
+
+function initializeAutomaticMemory() {
+    const toggle = document.getElementById("memoryAutomaticToggle");
+
+    if (!toggle || toggle.dataset.memoryReady === "true") return;
+
+    toggle.dataset.memoryReady = "true";
+
+    toggle.addEventListener("change", saveAutomaticMemorySetting);
+
+    loadAutomaticMemorySetting();
+}
+
 
     /* PROFILE SETTINGS - PAGE NAVIGATION */
 
