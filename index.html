@@ -5363,6 +5363,20 @@ if (requestUser && requestFirebaseChatId) {
         }
 
         // Display only the latest combined response
+        // AUTOMATIC MEMORY SUGGESTION
+const memorySuggestion = detectMemorySuggestion(combinedMessage);
+
+if (memorySuggestion) {
+    addMemorySuggestion(
+        memorySuggestion.title,
+        memorySuggestion.content
+    ).catch(error => {
+        console.error(
+            "Automatic Memory Suggestion error:",
+            error
+        );
+    });
+}
         activeLoadingMessage.replaceChildren();
 
         renderAssistantResponse(
