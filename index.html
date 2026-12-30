@@ -6555,7 +6555,12 @@ async function loadMemorySuggestions() {
 function initializeMemorySuggestions() {
     const container = document.getElementById("memorySuggestions");
 
-    if (!container || container.dataset.memoryReady === "true") return;
+    if (!container) return;
+
+if (container.dataset.memoryReady === "true") {
+    loadMemorySuggestions();
+    return;
+}
 
     container.dataset.memoryReady = "true";
 
