@@ -6551,6 +6551,62 @@ async function loadMemorySuggestions() {
     renderMemorySuggestions();
 }
 
+    // LOAD PERSONAL MEMORIES
+async function loadPersonalMemories() {
+    const container = document.getElementById("personalMemoryList");
+    if (!container) return;
+
+    let personalMemories = [];
+    const firebase = window.MiniMeeraFirebase;
+
+    if (firebase?.auth?.currentUser && firebase?.getMemories) {
+        try {
+            const memories = await firebase.getMemories();
+
+            personalMemories = memories
+                .filter(item => item.value?.type === "personal")
+                .map(item => ({
+                    id: item.id,
+                    title: item.value.title,
+                    content: item.value.content
+                }));
+        } catch (error) {
+            console.error("Personal Memory load error:", error);
+            return;
+        }
+    } else {
+        try {
+            personalMemories = JSON.parse(
+                localStorage.getItem("miniMeeraPersonalMemories") || "[]"
+            );
+        } catch (error) {
+            console.error("Personal Memory read error:", error);
+        }
+    }
+
+    container.replaceChildren();
+
+    if (personalMemories.length === 0) {
+        const empty = document.createElement("p");
+        empty.textContent = "No personal memories loaded.";
+        container.appendChild(empty);
+        return;
+    }
+
+    personalMemories.forEach(memory => {
+        const card = document.createElement("div");
+
+        const title = document.createElement("strong");
+        title.textContent = memory.title || "Personal Memory";
+
+        const content = document.createElement("p");
+        content.textContent = memory.content || "";
+
+        card.append(title, content);
+        container.appendChild(card);
+    });
+}
+
 // SAVE / EDIT / DISMISS BUTTONS
 function initializeMemorySuggestions() {
     const container = document.getElementById("memorySuggestions");
