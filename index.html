@@ -6616,11 +6616,16 @@ if (container.dataset.memoryReady === "true") {
             const personalMemoryId =
                 "personal_" + Date.now();
 
-            if (user && firebase?.saveMemory) {
-                await firebase.saveMemory(
-                    personalMemoryId,
-                    suggestion.content
-                );
+           if (user && firebase?.saveMemory) {
+    await firebase.saveMemory(
+        personalMemoryId,
+        {
+            type: "personal",
+            title: suggestion.title,
+            content: suggestion.content
+        }
+    );
+
             } else {
                 const personalMemories = JSON.parse(
                     localStorage.getItem("miniMeeraPersonalMemories") || "[]"
