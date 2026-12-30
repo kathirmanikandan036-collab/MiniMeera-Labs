@@ -6408,6 +6408,41 @@ function saveLocalMemorySuggestions(suggestions) {
     );
 }
 
+    // DETECT EXPLICIT MEMORY REQUESTS
+function detectMemorySuggestion(userMessage) {
+    if (
+        localStorage.getItem(AUTOMATIC_MEMORY_LOCAL_KEY) !== "true"
+    ) {
+        return null;
+    }
+
+    const message = String(userMessage || "").trim();
+
+    if (!message) return null;
+
+    const memoryRequestPatterns = [
+        /நினைவில் வை/i,
+        /நினைவில் வைத்துக்கொள்/i,
+        /மறக்காமல் நினைவில் வைத்துக்கொள்/i,
+        /இதைக் ஞாபகம் வைத்துக்கொள்/i,
+        /remember this/i,
+        /remember that/i,
+        /please remember/i,
+        /save this to memory/i
+    ];
+
+    const isMemoryRequest = memoryRequestPatterns.some(
+        pattern => pattern.test(message)
+    );
+
+    if (!isMemoryRequest) return null;
+
+    return {
+        title: "Remember this information",
+        content: message
+    };
+}
+
 // ADD A NEW SUGGESTION
 async function addMemorySuggestion(title, content) {
     if (!title?.trim() || !content?.trim()) return;
