@@ -6384,6 +6384,233 @@ function initializeAutomaticMemory() {
     loadAutomaticMemorySetting();
 }
 
+    
+/* MEMORY SUGGESTIONS - CORE FUNCTIONS */
+
+const MEMORY_SUGGESTIONS_KEY = "miniMeeraMemorySuggestions";
+
+function getLocalMemorySuggestions() {
+    try {
+        return JSON.parse(
+            localStorage.getItem(MEMORY_SUGGESTIONS_KEY) || "[]"
+        );
+    } catch (error) {
+        console.error("Memory Suggestions load error:", error);
+        return [];
+    }
+}
+
+function saveLocalMemorySuggestions(suggestions) {
+    localStorage.setItem(
+        MEMORY_SUGGESTIONS_KEY,
+        JSON.stringify(suggestions)
+    );
+}
+
+// ADD A NEW SUGGESTION
+async function addMemorySuggestion(title, content) {
+    if (!title?.trim() || !content?.trim()) return;
+
+    const suggestion = {
+        id: "suggestion_" + Date.now(),
+        title: title.trim(),
+        content: content.trim()
+    };
+
+    const suggestions = getLocalMemorySuggestions();
+    suggestions.push(suggestion);
+    saveLocalMemorySuggestions(suggestions);
+
+    const firebase = window.MiniMeeraFirebase;
+
+    if (firebase?.auth?.currentUser && firebase?.saveMemory) {
+        try {
+            await firebase.saveMemory(
+                suggestion.id,
+                {
+                    type: "suggestion",
+                    title: suggestion.title,
+                    content: suggestion.content
+                }
+            );
+        } catch (error) {
+            console.error("Suggestion sync error:", error);
+        }
+    }
+
+    renderMemorySuggestions();
+}
+
+// DISPLAY SUGGESTION CARDS
+function renderMemorySuggestions() {
+    const container = document.getElementById("memorySuggestions");
+    const template = document.getElementById("memorySuggestionTemplate");
+
+    if (!container || !template) return;
+
+    const suggestions = getLocalMemorySuggestions();
+    container.replaceChildren();
+
+    if (suggestions.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "memory-empty-state";
+        empty.textContent = "No memory suggestions available.";
+        container.appendChild(empty);
+        return;
+    }
+
+    suggestions.forEach(suggestion => {
+        const card = template.content.firstElementChild.cloneNode(true);
+
+        card.dataset.suggestionId = suggestion.id;
+        card.querySelector(".memory-suggestion-title").textContent =
+            suggestion.title;
+
+        card.querySelector(".memory-suggestion-text").textContent =
+            suggestion.content;
+
+        container.appendChild(card);
+    });
+}
+
+// LOAD SUGGESTIONS FROM FIREBASE
+async function loadMemorySuggestions() {
+    const firebase = window.MiniMeeraFirebase;
+
+    if (firebase?.auth?.currentUser && firebase?.getMemories) {
+        try {
+            const memories = await firebase.getMemories();
+
+            const cloudSuggestions = memories
+                .filter(item =>
+                    item.id.startsWith("suggestion_") &&
+                    item.value?.type === "suggestion"
+                )
+                .map(item => ({
+                    id: item.id,
+                    title: item.value.title,
+                    content: item.value.content
+                }));
+
+            saveLocalMemorySuggestions(cloudSuggestions);
+        } catch (error) {
+            console.error("Memory Suggestions load error:", error);
+        }
+    }
+
+    renderMemorySuggestions();
+}
+
+// SAVE / EDIT / DISMISS BUTTONS
+function initializeMemorySuggestions() {
+    const container = document.getElementById("memorySuggestions");
+
+    if (!container || container.dataset.memoryReady === "true") return;
+
+    container.dataset.memoryReady = "true";
+
+    container.addEventListener("click", async function(event) {
+        const button = event.target.closest("[data-action]");
+        if (!button) return;
+
+        const card = button.closest(".memory-suggestion-card");
+        if (!card) return;
+
+        const suggestionId = card.dataset.suggestionId;
+        const suggestions = getLocalMemorySuggestions();
+
+        const suggestion = suggestions.find(
+            item => item.id === suggestionId
+        );
+
+        if (!suggestion) return;
+
+        const action = button.dataset.action;
+        const firebase = window.MiniMeeraFirebase;
+        const user = firebase?.auth?.currentUser;
+
+        if (action === "edit") {
+            const editedContent = prompt(
+                "Edit memory suggestion:",
+                suggestion.content
+            );
+
+            if (editedContent === null) return;
+
+            if (!editedContent.trim()) {
+                alert("Memory content cannot be empty.");
+                return;
+            }
+
+            suggestion.content = editedContent.trim();
+            saveLocalMemorySuggestions(suggestions);
+
+            if (user && firebase?.saveMemory) {
+                await firebase.saveMemory(suggestionId, {
+                    type: "suggestion",
+                    title: suggestion.title,
+                    content: suggestion.content
+                });
+            }
+
+            renderMemorySuggestions();
+            return;
+        }
+
+        if (action === "save") {
+            const personalMemoryId =
+                "personal_" + Date.now();
+
+            if (user && firebase?.saveMemory) {
+                await firebase.saveMemory(
+                    personalMemoryId,
+                    suggestion.content
+                );
+            } else {
+                const personalMemories = JSON.parse(
+                    localStorage.getItem("miniMeeraPersonalMemories") || "[]"
+                );
+
+                personalMemories.push({
+                    id: personalMemoryId,
+                    title: suggestion.title,
+                    content: suggestion.content
+                });
+
+                localStorage.setItem(
+                    "miniMeeraPersonalMemories",
+                    JSON.stringify(personalMemories)
+                );
+            }
+
+            if (user && firebase?.deleteMemory) {
+                await firebase.deleteMemory(suggestionId);
+            }
+
+            saveLocalMemorySuggestions(
+                suggestions.filter(item => item.id !== suggestionId)
+            );
+
+            renderMemorySuggestions();
+            return;
+        }
+
+        if (action === "dismiss") {
+            if (user && firebase?.deleteMemory) {
+                await firebase.deleteMemory(suggestionId);
+            }
+
+            saveLocalMemorySuggestions(
+                suggestions.filter(item => item.id !== suggestionId)
+            );
+
+            renderMemorySuggestions();
+        }
+    });
+
+    loadMemorySuggestions();
+}
+
 
     /* PROFILE SETTINGS - PAGE NAVIGATION */
 
