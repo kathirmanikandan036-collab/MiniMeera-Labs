@@ -4079,15 +4079,65 @@ html[data-font-size="large"] {
 </section>
 
 
-        <!-- MEMORY SUGGESTIONS -->
-        <section class="memory-section">
-            <h3>Memory Suggestions</h3>
-            <p>Review information suggested for memory.</p>
+        
+<!-- MEMORY SUGGESTIONS -->
+<section class="memory-section" id="memorySuggestionsSection">
 
-            <div id="memorySuggestions">
-                <p>No memory suggestions available.</p>
+    <h3>Memory Suggestions</h3>
+    <p>Review information suggested for memory.</p>
+
+    <div id="memorySuggestions">
+
+        <p class="memory-empty-state">
+            No memory suggestions available.
+        </p>
+
+    </div>
+
+    <!-- REUSABLE MEMORY SUGGESTION CARD -->
+    <template id="memorySuggestionTemplate">
+
+        <article class="memory-suggestion-card">
+
+            <div class="memory-suggestion-content">
+
+                <h4 class="memory-suggestion-title"></h4>
+
+                <p class="memory-suggestion-text"></p>
+
             </div>
-        </section>
+
+            <div class="memory-suggestion-actions">
+
+                <button
+                    type="button"
+                    class="memory-suggestion-save"
+                    data-action="save">
+                    Save
+                </button>
+
+                <button
+                    type="button"
+                    class="memory-suggestion-edit"
+                    data-action="edit">
+                    Edit
+                </button>
+
+                <button
+                    type="button"
+                    class="memory-suggestion-dismiss"
+                    data-action="dismiss">
+                    Dismiss
+                </button>
+
+            </div>
+
+        </article>
+
+    </template>
+
+</section>
+
 
         <!-- PERSONAL MEMORY -->
         <section class="memory-section">
