@@ -4146,10 +4146,8 @@ html[data-font-size="large"] {
             </button>
         </div>
 
-      
 <!-- AUTOMATIC MEMORY -->
-<section class="memory-section" id="automaticMemorySection">
-
+<section class="memory-section" id="automaticMemorySection" hidden>
     <h3>Automatic Memory</h3>
 
     <p>
@@ -4164,45 +4162,35 @@ html[data-font-size="large"] {
         Enable Automatic Memory
     </label>
 
-    <p
-        id="memoryAutomaticStatus"
-        aria-live="polite">
+    <p id="memoryAutomaticStatus" aria-live="polite">
         Automatic Memory status will appear here.
     </p>
-
 </section>
 
 
-        
 <!-- MEMORY SUGGESTIONS -->
-<section class="memory-section" id="memorySuggestionsSection">
+<details class="memory-section" id="memorySuggestionsSection">
 
-    <h3>Memory Suggestions</h3>
+    <summary>Memory Suggestions</summary>
+
     <p>Review information suggested for memory.</p>
 
     <div id="memorySuggestions">
-
         <p class="memory-empty-state">
             No memory suggestions available.
         </p>
-
     </div>
 
     <!-- REUSABLE MEMORY SUGGESTION CARD -->
     <template id="memorySuggestionTemplate">
-
         <article class="memory-suggestion-card">
 
             <div class="memory-suggestion-content">
-
                 <h4 class="memory-suggestion-title"></h4>
-
                 <p class="memory-suggestion-text"></p>
-
             </div>
 
             <div class="memory-suggestion-actions">
-
                 <button
                     type="button"
                     class="memory-suggestion-save"
@@ -4223,49 +4211,49 @@ html[data-font-size="large"] {
                     data-action="dismiss">
                     Dismiss
                 </button>
-
             </div>
 
         </article>
-
     </template>
 
-</section>
+</details>
 
 
-        <!-- PERSONAL MEMORY -->
-        <section class="memory-section">
-            <h3>Personal Memory</h3>
-            <div id="personalMemoryList">
-                <p>No personal memories loaded.</p>
-            </div>
-        </section>
-
-        <!-- CONVERSATION MEMORY -->
-        <section class="memory-section">
-            <h3>Conversation Memory</h3>
-            <div id="conversationMemoryList">
-                <p>No conversation memories loaded.</p>
-            </div>
-        </section>
-
-        <!-- SEASON MEMORY -->
-        <section class="memory-section">
-            <h3>Season Memory</h3>
-            <div id="seasonMemoryList">
-                <p>No season memories loaded.</p>
-            </div>
-        </section>
-
-        <!-- MEMORY MANAGEMENT -->
-        <section class="memory-section">
-            <h3>Memory Management</h3>
-            <div id="memoryManagementStatus"
-                 aria-live="polite"></div>
-        </section>
-
+<!-- PERSONAL MEMORY -->
+<section class="memory-section" hidden>
+    <h3>Personal Memory</h3>
+    <div id="personalMemoryList">
+        <p>No personal memories loaded.</p>
     </div>
 </section>
+
+
+<!-- CONVERSATION MEMORY -->
+<section class="memory-section" hidden>
+    <h3>Conversation Memory</h3>
+    <div id="conversationMemoryList">
+        <p>No conversation memories loaded.</p>
+    </div>
+</section>
+
+
+<!-- SEASON MEMORY -->
+<section class="memory-section" hidden>
+    <h3>Season Memory</h3>
+    <div id="seasonMemoryList">
+        <p>No season memories loaded.</p>
+    </div>
+</section>
+
+
+<!-- MEMORY MANAGEMENT -->
+<section class="memory-section" hidden>
+    <h3>Memory Management</h3>
+    <div id="memoryManagementStatus" aria-live="polite"></div>
+</section>
+</div>
+</section>
+      
 <!-- MINIMEERA MEMORY AREA END -->
 
      
