@@ -3118,100 +3118,6 @@ html[data-theme="light"] #profileSettingsArea .settings-field select option {
     min-width: 0;
     overflow-wrap: anywhere;
 }
-   
-/* MEMORY SUGGESTION CARDS */
-
-#memoryArea .memory-suggestion-card {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-    min-width: 0;
-    margin-top: 14px;
-    padding: 18px;
-    background: linear-gradient(145deg, #102747, #071329);
-    border: 1px solid #16c8ff;
-    border-radius: 14px;
-    box-shadow: 0 0 14px rgba(22, 200, 255, .10);
-}
-
-#memoryArea .memory-suggestion-content {
-    min-width: 0;
-}
-
-#memoryArea .memory-suggestion-title {
-    margin: 0 0 8px;
-    color: #9bdfff;
-    font-size: 15px;
-    font-weight: 700;
-    overflow-wrap: anywhere;
-}
-
-#memoryArea .memory-suggestion-text {
-    margin: 0;
-    color: #d5e5f8;
-    font-size: 14px;
-    line-height: 1.65;
-    overflow-wrap: anywhere;
-}
-
-#memoryArea .memory-suggestion-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-#memoryArea .memory-suggestion-actions button {
-    min-height: 36px;
-    padding: 8px 16px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: .2s ease;
-}
-
-#memoryArea .memory-suggestion-save {
-    color: #ffffff;
-    background: linear-gradient(120deg, #087cff, #06b6d4);
-    border: 1px solid #16c8ff;
-}
-
-#memoryArea .memory-suggestion-edit {
-    color: #9bdfff;
-    background: #102747;
-    border: 1px solid #2874a5;
-}
-
-#memoryArea .memory-suggestion-dismiss {
-    color: #ffb8b8;
-    background: #321a27;
-    border: 1px solid #91445b;
-}
-
-#memoryArea .memory-suggestion-actions button:hover {
-    filter: brightness(1.2);
-    transform: translateY(-1px);
-}
-
-#memoryArea .memory-suggestion-actions button:focus-visible {
-    outline: 2px solid #16c8ff;
-    outline-offset: 3px;
-}
-
-@media (max-width: 700px) {
-    #memoryArea .memory-suggestion-card {
-        padding: 15px;
-    }
-
-    #memoryArea .memory-suggestion-actions {
-        gap: 8px;
-    }
-
-    #memoryArea .memory-suggestion-actions button {
-        flex: 1 1 auto;
-    }
-}
 
 /* MEMORY AREA BLACK THEME */
 
@@ -4146,8 +4052,10 @@ html[data-font-size="large"] {
             </button>
         </div>
 
+      
 <!-- AUTOMATIC MEMORY -->
-<section class="memory-section" id="automaticMemorySection" hidden>
+<section class="memory-section" id="automaticMemorySection">
+
     <h3>Automatic Memory</h3>
 
     <p>
@@ -4162,98 +4070,58 @@ html[data-font-size="large"] {
         Enable Automatic Memory
     </label>
 
-    <p id="memoryAutomaticStatus" aria-live="polite">
+    <p
+        id="memoryAutomaticStatus"
+        aria-live="polite">
         Automatic Memory status will appear here.
     </p>
+
 </section>
 
 
-<!-- MEMORY SUGGESTIONS -->
-<details class="memory-section" id="memorySuggestionsSection">
+        <!-- MEMORY SUGGESTIONS -->
+        <section class="memory-section">
+            <h3>Memory Suggestions</h3>
+            <p>Review information suggested for memory.</p>
 
-    <summary>Memory Suggestions</summary>
-
-    <p>Review information suggested for memory.</p>
-
-    <div id="memorySuggestions">
-        <p class="memory-empty-state">
-            No memory suggestions available.
-        </p>
-    </div>
-
-    <!-- REUSABLE MEMORY SUGGESTION CARD -->
-    <template id="memorySuggestionTemplate">
-        <article class="memory-suggestion-card">
-
-            <div class="memory-suggestion-content">
-                <h4 class="memory-suggestion-title"></h4>
-                <p class="memory-suggestion-text"></p>
+            <div id="memorySuggestions">
+                <p>No memory suggestions available.</p>
             </div>
+        </section>
 
-            <div class="memory-suggestion-actions">
-                <button
-                    type="button"
-                    class="memory-suggestion-save"
-                    data-action="save">
-                    Save
-                </button>
-
-                <button
-                    type="button"
-                    class="memory-suggestion-edit"
-                    data-action="edit">
-                    Edit
-                </button>
-
-                <button
-                    type="button"
-                    class="memory-suggestion-dismiss"
-                    data-action="dismiss">
-                    Dismiss
-                </button>
+        <!-- PERSONAL MEMORY -->
+        <section class="memory-section">
+            <h3>Personal Memory</h3>
+            <div id="personalMemoryList">
+                <p>No personal memories loaded.</p>
             </div>
+        </section>
 
-        </article>
-    </template>
+        <!-- CONVERSATION MEMORY -->
+        <section class="memory-section">
+            <h3>Conversation Memory</h3>
+            <div id="conversationMemoryList">
+                <p>No conversation memories loaded.</p>
+            </div>
+        </section>
 
-</details>
+        <!-- SEASON MEMORY -->
+        <section class="memory-section">
+            <h3>Season Memory</h3>
+            <div id="seasonMemoryList">
+                <p>No season memories loaded.</p>
+            </div>
+        </section>
 
+        <!-- MEMORY MANAGEMENT -->
+        <section class="memory-section">
+            <h3>Memory Management</h3>
+            <div id="memoryManagementStatus"
+                 aria-live="polite"></div>
+        </section>
 
-<!-- PERSONAL MEMORY -->
-<section class="memory-section" hidden>
-    <h3>Personal Memory</h3>
-    <div id="personalMemoryList">
-        <p>No personal memories loaded.</p>
     </div>
 </section>
-
-
-<!-- CONVERSATION MEMORY -->
-<section class="memory-section" hidden>
-    <h3>Conversation Memory</h3>
-    <div id="conversationMemoryList">
-        <p>No conversation memories loaded.</p>
-    </div>
-</section>
-
-
-<!-- SEASON MEMORY -->
-<section class="memory-section" hidden>
-    <h3>Season Memory</h3>
-    <div id="seasonMemoryList">
-        <p>No season memories loaded.</p>
-    </div>
-</section>
-
-
-<!-- MEMORY MANAGEMENT -->
-<section class="memory-section" hidden>
-    <h3>Memory Management</h3>
-    <div id="memoryManagementStatus" aria-live="polite"></div>
-</section>
-</div>
-</section>
-      
 <!-- MINIMEERA MEMORY AREA END -->
 
      
@@ -5351,20 +5219,6 @@ if (requestUser && requestFirebaseChatId) {
         }
 
         // Display only the latest combined response
-        // AUTOMATIC MEMORY SUGGESTION
-const memorySuggestion = detectMemorySuggestion(combinedMessage);
-
-if (memorySuggestion) {
-    addMemorySuggestion(
-        memorySuggestion.title,
-        memorySuggestion.content
-    ).catch(error => {
-        console.error(
-            "Automatic Memory Suggestion error:",
-            error
-        );
-    });
-}
         activeLoadingMessage.replaceChildren();
 
         renderAssistantResponse(
@@ -6260,8 +6114,6 @@ function openMemoryArea() {
 
     closeSidebarOnMobile();
     initializeAutomaticMemory();
-    initializeMemorySuggestions();
-    loadPersonalMemories();
 }
 
     
@@ -6386,334 +6238,6 @@ function initializeAutomaticMemory() {
     toggle.addEventListener("change", saveAutomaticMemorySetting);
 
     loadAutomaticMemorySetting();
-}
-
-    
-/* MEMORY SUGGESTIONS - CORE FUNCTIONS */
-
-const MEMORY_SUGGESTIONS_KEY = "miniMeeraMemorySuggestions";
-
-function getLocalMemorySuggestions() {
-    try {
-        return JSON.parse(
-            localStorage.getItem(MEMORY_SUGGESTIONS_KEY) || "[]"
-        );
-    } catch (error) {
-        console.error("Memory Suggestions load error:", error);
-        return [];
-    }
-}
-
-function saveLocalMemorySuggestions(suggestions) {
-    localStorage.setItem(
-        MEMORY_SUGGESTIONS_KEY,
-        JSON.stringify(suggestions)
-    );
-}
-
-    // DETECT EXPLICIT MEMORY REQUESTS
-function detectMemorySuggestion(userMessage) {
-    if (
-        localStorage.getItem(AUTOMATIC_MEMORY_LOCAL_KEY) !== "true"
-    ) {
-        return null;
-    }
-
-    const message = String(userMessage || "").trim();
-
-    if (!message) return null;
-
-    const memoryRequestPatterns = [
-        /நினைவில் வை/i,
-        /நினைவில் வைத்துக்கொள்/i,
-        /மறக்காமல் நினைவில் வைத்துக்கொள்/i,
-        /இதைக் ஞாபகம் வைத்துக்கொள்/i,
-        /remember this/i,
-        /remember that/i,
-        /please remember/i,
-        /save this to memory/i
-    ];
-
-    const isMemoryRequest = memoryRequestPatterns.some(
-        pattern => pattern.test(message)
-    );
-
-    if (!isMemoryRequest) return null;
-
-    return {
-        title: "Remember this information",
-        content: message
-    };
-}
-
-// ADD A NEW SUGGESTION
-async function addMemorySuggestion(title, content) {
-    if (!title?.trim() || !content?.trim()) return;
-
-    const suggestion = {
-        id: "suggestion_" + Date.now(),
-        title: title.trim(),
-        content: content.trim()
-    };
-
-    const suggestions = getLocalMemorySuggestions();
-    suggestions.push(suggestion);
-    saveLocalMemorySuggestions(suggestions);
-
-    const firebase = window.MiniMeeraFirebase;
-
-    if (firebase?.auth?.currentUser && firebase?.saveMemory) {
-        try {
-            await firebase.saveMemory(
-                suggestion.id,
-                {
-                    type: "suggestion",
-                    title: suggestion.title,
-                    content: suggestion.content
-                }
-            );
-        } catch (error) {
-            console.error("Suggestion sync error:", error);
-        }
-    }
-
-    renderMemorySuggestions();
-}
-
-// DISPLAY SUGGESTION CARDS
-function renderMemorySuggestions() {
-    const container = document.getElementById("memorySuggestions");
-    const template = document.getElementById("memorySuggestionTemplate");
-
-    if (!container || !template) return;
-
-    const suggestions = getLocalMemorySuggestions();
-    container.replaceChildren();
-
-    if (suggestions.length === 0) {
-        const empty = document.createElement("p");
-        empty.className = "memory-empty-state";
-        empty.textContent = "No memory suggestions available.";
-        container.appendChild(empty);
-        return;
-    }
-
-    suggestions.forEach(suggestion => {
-        const card = template.content.firstElementChild.cloneNode(true);
-
-        card.dataset.suggestionId = suggestion.id;
-        card.querySelector(".memory-suggestion-title").textContent =
-            suggestion.title;
-
-        card.querySelector(".memory-suggestion-text").textContent =
-            suggestion.content;
-
-        container.appendChild(card);
-    });
-}
-
-// LOAD SUGGESTIONS FROM FIREBASE
-async function loadMemorySuggestions() {
-    const firebase = window.MiniMeeraFirebase;
-
-    if (firebase?.auth?.currentUser && firebase?.getMemories) {
-        try {
-            const memories = await firebase.getMemories();
-
-            const cloudSuggestions = memories
-                .filter(item =>
-                    item.id.startsWith("suggestion_") &&
-                    item.value?.type === "suggestion"
-                )
-                .map(item => ({
-                    id: item.id,
-                    title: item.value.title,
-                    content: item.value.content
-                }));
-
-            saveLocalMemorySuggestions(cloudSuggestions);
-        } catch (error) {
-            console.error("Memory Suggestions load error:", error);
-        }
-    }
-
-    renderMemorySuggestions();
-}
-
-    // LOAD PERSONAL MEMORIES
-async function loadPersonalMemories() {
-    const container = document.getElementById("personalMemoryList");
-    if (!container) return;
-
-    let personalMemories = [];
-    const firebase = window.MiniMeeraFirebase;
-
-    if (firebase?.auth?.currentUser && firebase?.getMemories) {
-        try {
-            const memories = await firebase.getMemories();
-
-            personalMemories = memories
-                .filter(item => item.value?.type === "personal")
-                .map(item => ({
-                    id: item.id,
-                    title: item.value.title,
-                    content: item.value.content
-                }));
-        } catch (error) {
-            console.error("Personal Memory load error:", error);
-            return;
-        }
-    } else {
-        try {
-            personalMemories = JSON.parse(
-                localStorage.getItem("miniMeeraPersonalMemories") || "[]"
-            );
-        } catch (error) {
-            console.error("Personal Memory read error:", error);
-        }
-    }
-
-    container.replaceChildren();
-
-    if (personalMemories.length === 0) {
-        const empty = document.createElement("p");
-        empty.textContent = "No personal memories loaded.";
-        container.appendChild(empty);
-        return;
-    }
-
-    personalMemories.forEach(memory => {
-        const card = document.createElement("div");
-
-        const title = document.createElement("strong");
-        title.textContent = memory.title || "Personal Memory";
-
-        const content = document.createElement("p");
-        content.textContent = memory.content || "";
-
-        card.append(title, content);
-        container.appendChild(card);
-    });
-}
-
-// SAVE / EDIT / DISMISS BUTTONS
-function initializeMemorySuggestions() {
-    const container = document.getElementById("memorySuggestions");
-
-    if (!container) return;
-
-if (container.dataset.memoryReady === "true") {
-    loadMemorySuggestions();
-    return;
-}
-
-    container.dataset.memoryReady = "true";
-
-    container.addEventListener("click", async function(event) {
-        const button = event.target.closest("[data-action]");
-        if (!button) return;
-
-        const card = button.closest(".memory-suggestion-card");
-        if (!card) return;
-
-        const suggestionId = card.dataset.suggestionId;
-        const suggestions = getLocalMemorySuggestions();
-
-        const suggestion = suggestions.find(
-            item => item.id === suggestionId
-        );
-
-        if (!suggestion) return;
-
-        const action = button.dataset.action;
-        const firebase = window.MiniMeeraFirebase;
-        const user = firebase?.auth?.currentUser;
-
-        if (action === "edit") {
-            const editedContent = prompt(
-                "Edit memory suggestion:",
-                suggestion.content
-            );
-
-            if (editedContent === null) return;
-
-            if (!editedContent.trim()) {
-                alert("Memory content cannot be empty.");
-                return;
-            }
-
-            suggestion.content = editedContent.trim();
-            saveLocalMemorySuggestions(suggestions);
-
-            if (user && firebase?.saveMemory) {
-                await firebase.saveMemory(suggestionId, {
-                    type: "suggestion",
-                    title: suggestion.title,
-                    content: suggestion.content
-                });
-            }
-
-            renderMemorySuggestions();
-            return;
-        }
-
-        if (action === "save") {
-            const personalMemoryId =
-                "personal_" + Date.now();
-
-           if (user && firebase?.saveMemory) {
-    await firebase.saveMemory(
-        personalMemoryId,
-        {
-            type: "personal",
-            title: suggestion.title,
-            content: suggestion.content
-        }
-    );
-
-            } else {
-                const personalMemories = JSON.parse(
-                    localStorage.getItem("miniMeeraPersonalMemories") || "[]"
-                );
-
-                personalMemories.push({
-                    id: personalMemoryId,
-                    title: suggestion.title,
-                    content: suggestion.content
-                });
-
-                localStorage.setItem(
-                    "miniMeeraPersonalMemories",
-                    JSON.stringify(personalMemories)
-                );
-            }
-
-            if (user && firebase?.deleteMemory) {
-                await firebase.deleteMemory(suggestionId);
-            }
-
-            saveLocalMemorySuggestions(
-                suggestions.filter(item => item.id !== suggestionId)
-            );
-
-            renderMemorySuggestions();
-            return;
-        }
-
-        if (action === "dismiss") {
-            if (user && firebase?.deleteMemory) {
-                await firebase.deleteMemory(suggestionId);
-            }
-
-            saveLocalMemorySuggestions(
-                suggestions.filter(item => item.id !== suggestionId)
-            );
-
-            renderMemorySuggestions();
-        }
-    });
-
-    loadMemorySuggestions();
 }
 
 
