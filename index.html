@@ -4241,15 +4241,33 @@ html[data-font-size="large"] {
 </section>
 
 
-        <!-- MEMORY SUGGESTIONS -->
-        <section class="memory-section">
-            <h3>Memory Suggestions</h3>
-            <p>Review information suggested for memory.</p>
+       
+<!-- MEMORY SUGGESTIONS -->
+<section class="memory-section" aria-labelledby="memorySuggestionsTitle">
 
-            <div id="memorySuggestions">
-                <p>No memory suggestions available.</p>
-            </div>
-        </section>
+    <h3 id="memorySuggestionsTitle">
+        Memory Suggestions
+    </h3>
+
+    <p>
+        Review information suggested by MiniMeera AI
+        before saving it to memory.
+    </p>
+
+    <p>
+        Nothing will be saved until you approve it.
+    </p>
+
+    <div
+        id="memorySuggestions"
+        aria-live="polite"
+        aria-busy="false">
+
+        <p>No memory suggestions available.</p>
+
+    </div>
+
+</section>
 
         <!-- PERSONAL MEMORY -->
         <section class="memory-section">
