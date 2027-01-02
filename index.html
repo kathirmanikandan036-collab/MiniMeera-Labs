@@ -6362,6 +6362,14 @@ function openMemorySuggestionsPage() {
 
     if (!mainMemory || !suggestionsPage) return;
 
+    const mainHeader = mainMemory.querySelector(
+    ":scope > .memory-container > .memory-header"
+);
+
+if (mainHeader) {
+    mainHeader.style.display = "none";
+}
+
     mainMemory.querySelectorAll(":scope > .memory-container > .memory-section")
         .forEach(section => {
             section.style.display = "none";
@@ -6380,6 +6388,14 @@ function closeMemorySuggestionsPage() {
     const suggestionsPage = document.getElementById("memorySuggestionsPage");
 
     if (!mainMemory || !suggestionsPage) return;
+
+    const mainHeader = mainMemory.querySelector(
+    ":scope > .memory-container > .memory-header"
+);
+
+if (mainHeader) {
+    mainHeader.style.display = "";
+}
 
     suggestionsPage.style.display = "none";
 
