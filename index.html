@@ -4240,18 +4240,36 @@ html[data-font-size="large"] {
 
 </section>
 
+   <!-- MEMORY SUGGESTIONS BUTTON -->
+<button
+    type="button"
+    class="memory-section memory-navigation-button"
+    onclick="openMemorySuggestionsPage()">
 
-       
-<!-- MEMORY SUGGESTIONS -->
-<section class="memory-section" aria-labelledby="memorySuggestionsTitle">
+    <h3>Memory Suggestions</h3>
+    <p>View AI-suggested memories.</p>
+    <span aria-hidden="true">›</span>
 
-    <h3 id="memorySuggestionsTitle">
-        Memory Suggestions
-    </h3>
+</button>
+        <!-- MEMORY SUGGESTIONS PAGE -->
+<section
+    id="memorySuggestionsPage"
+    class="memory-section"
+    style="display: none;">
+
+    <div class="memory-header">
+        <h2>Memory Suggestions</h2>
+
+        <button
+            type="button"
+            class="memory-back-button"
+            onclick="closeMemorySuggestionsPage()">
+            ← Back
+        </button>
+    </div>
 
     <p>
-        Review information suggested by MiniMeera AI
-        before saving it to memory.
+        Review information suggested by MiniMeera AI.
     </p>
 
     <p>
