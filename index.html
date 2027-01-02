@@ -6355,7 +6355,44 @@ function openMemoryArea() {
     closeSidebarOnMobile();
     initializeAutomaticMemory();
 }
+    
+function openMemorySuggestionsPage() {
+    const mainMemory = document.getElementById("memoryArea");
+    const suggestionsPage = document.getElementById("memorySuggestionsPage");
 
+    if (!mainMemory || !suggestionsPage) return;
+
+    mainMemory.querySelectorAll(":scope > .memory-container > .memory-section")
+        .forEach(section => {
+            section.style.display = "none";
+        });
+
+    suggestionsPage.style.display = "block";
+
+    const pageTitle = document.getElementById("pageTitle");
+    if (pageTitle) {
+        pageTitle.textContent = "Memory Suggestions";
+    }
+}
+
+function closeMemorySuggestionsPage() {
+    const mainMemory = document.getElementById("memoryArea");
+    const suggestionsPage = document.getElementById("memorySuggestionsPage");
+
+    if (!mainMemory || !suggestionsPage) return;
+
+    suggestionsPage.style.display = "none";
+
+    mainMemory.querySelectorAll(":scope > .memory-container > .memory-section")
+        .forEach(section => {
+            section.style.display = "";
+        });
+
+    const pageTitle = document.getElementById("pageTitle");
+    if (pageTitle) {
+        pageTitle.textContent = "Personalization & Memory";
+    }
+}
     
 /* AUTOMATIC MEMORY - ON / OFF CONTROL */
 
