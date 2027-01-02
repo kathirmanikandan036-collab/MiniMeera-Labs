@@ -5235,11 +5235,45 @@ const attachmentsToSend = [
         // Combine all pending text messages
         const combinedMessage = pendingRequestMessages.join("\n\n");
 
+        let memoryContext = "";
+
+if (requestUser && window.MiniMeeraFirebase?.getMemories) {
+    try {
+        const savedMemories =
+            await window.MiniMeeraFirebase.getMemories();
+
+        memoryContext = savedMemories
+            .filter(item =>
+                item?.id !== AUTOMATIC_MEMORY_KEY &&
+                item?.value !== undefined &&
+                item?.value !== null
+            )
+            .map(item => {
+                if (typeof item.value === "string") {
+                    return item.value;
+                }
+
+                if (typeof item.value === "object") {
+                    return JSON.stringify(item.value);
+                }
+
+                return "";
+            })
+            .filter(Boolean)
+            .join("\n")
+            .slice(0, 6000);
+
+    } catch (error) {
+        console.error("Firebase memory retrieval error:", error);
+    }
+}
+
         const controller = new AbortController();
         activeRequestController = controller;
 
         const formData = new FormData();
         formData.append("message", combinedMessage);
+        formData.append("memoryContext", memoryContext);
 
                 formData.append(
             "responseLanguage",
